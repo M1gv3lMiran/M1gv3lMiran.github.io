@@ -17,6 +17,9 @@ export function sePuedeIncrustar(cabeceras, web) {
   return !regla || /(^|\s)(\*|https:)(\s|$)/.test(regla[1]);
 }
 
+// Solo se abren webs de la cuenta dueña del repositorio.
+export const esMia = (web, usuario) => !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(web) || new URL(web, "https://x.invalid").origin === "https://" + usuario.toLowerCase() + ".github.io";
+
 async function fotografiar(navegador, p) {
   const url = /^https?:/.test(p.web) ? p.web : "http://127.0.0.1:8000/" + p.web;
   const nota = { web: p.web };
@@ -52,6 +55,10 @@ async function capturar() {
   const navegador = await chromium.launch({ channel: "chrome" });
   for (const p of pendientes) {
     if (!/^[a-z0-9-]+$/.test(p.id)) continue;
+    if (!esMia(p.web, process.env.GITHUB_REPOSITORY_OWNER || "")) {
+      notas[p.id] = { web: p.web, error: "Solo se admiten webs de tu cuenta de GitHub." };
+      continue;
+    }
     try {
       notas[p.id] = await fotografiar(navegador, p);
       console.log("Lista:", p.id);
