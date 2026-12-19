@@ -37,15 +37,37 @@ function medir() {
   }
 }
 
-// La web no responde hasta pulsar «Probar aquí»: así no atrapa el scroll ni el teclado.
+function ponerFoto(img) {
+  img.src = actual.capturas[vista] + "?v=" + actual.capturas.fecha;
+}
+
+// Se enseña la foto guardada. La web real se carga al pulsar «Probar aquí».
+// Si todavía no hay foto, se ve la web, pero sin atrapar el scroll ni el teclado.
+function pintarPieza() {
+  const conWeb = probando || !actual.capturas;
+  let pieza = $("marco").firstElementChild;
+  if (conWeb && pieza?.tagName !== "IFRAME") {
+    pieza = document.createElement("iframe");
+    pieza.title = "Vista previa de " + actual.nombre;
+    pieza.src = actual.web + (actual.version ? "?v=" + actual.version : "");
+    $("marco").replaceChildren(pieza);
+  } else if (!conWeb) {
+    pieza = document.createElement("img");
+    pieza.alt = "Vista previa de " + actual.nombre;
+    ponerFoto(pieza);
+    $("marco").replaceChildren(pieza);
+  }
+  if (conWeb) {
+    pieza.inert = !probando;
+    pieza.style.pointerEvents = probando ? "auto" : "none";
+    if (probando) pieza.focus({ preventScroll: true });
+  }
+  medir();
+}
+
 function probar(si) {
   probando = si;
-  const web = $("marco").querySelector("iframe");
-  if (web) {
-    web.inert = !si;
-    web.style.pointerEvents = si ? "auto" : "none";
-    if (si) web.focus({ preventScroll: true });
-  }
+  pintarPieza();
   $("probar").textContent = si ? "Dejar de probar" : "Probar aquí";
   $("probar").setAttribute("aria-pressed", si);
 }
@@ -53,6 +75,8 @@ function probar(si) {
 function cambiarVista(nueva) {
   vista = nueva;
   document.querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === vista));
+  const foto = $("marco").querySelector("img");
+  if (foto) ponerFoto(foto);
   medir();
 }
 
@@ -69,15 +93,14 @@ function mostrar() {
   escena.style.setProperty("--escena", p.color);
   escena.style.setProperty("--sobre", textoSobre(p.color));
 
-  const pieza = document.createElement(p.captura ? "img" : "iframe");
-  pieza.src = p.captura || p.web + (p.version ? "?v=" + p.version : "");
-  if (p.captura) pieza.alt = "Captura de " + p.nombre;
-  else pieza.title = "Vista previa de " + p.nombre;
-  $("marco").replaceChildren(pieza);
-  $("probar").hidden = Boolean(p.captura);
+  $("marco").replaceChildren();
+  $("probar").hidden = p.incrustable === false;
 
   $("nombre").textContent = p.nombre;
   $("descripcion").textContent = p.descripcion;
+  $("descripcion").hidden = !p.descripcion;
+  document.querySelector(".skills").hidden = !p.skills.length;
+  document.querySelector(".prompt").hidden = !p.prompt;
   $("aviso").hidden = !p.ejemplo;
   enlace($("abrir"), p.web);
   enlace($("codigo"), p.codigo);
@@ -95,7 +118,6 @@ function mostrar() {
     return li;
   }));
   probar(false);
-  medir();
   if (!primera) $("estado").textContent = "Mostrando " + p.nombre;
 }
 

@@ -22,8 +22,10 @@
     </label>
     <label>Clave de GitHub
       <input id="clave" name="password" type="password" autocomplete="current-password" required>
-      <small>Solo se usa para hablar con GitHub. Esta página no la guarda.</small>
+      <small>Solo se usa para hablar con GitHub.</small>
     </label>
+    <label class="opcion"><input type="checkbox" id="recordar"> Recordar la clave en este navegador</label>
+    <p><small>Márcalo solo si el ordenador es tuyo. Así la próxima vez solo tendrás que pegar el enlace.</small></p>
     <button class="boton">Conectar</button>
     <p class="mensaje" id="m-conexion" role="status"></p>
     <details class="ayuda">
@@ -39,34 +41,39 @@
   </form>
 
   <div id="panel" hidden>
-    <h2>Tus proyectos</h2>
-    <ul class="existentes" id="existentes"></ul>
     <form id="proyecto">
-      <h2 id="titulo-form">Proyecto nuevo</h2>
-      <label>Nombre <input id="p-nombre" maxlength="60" required></label>
-      <label>Descripción <textarea id="p-descripcion" rows="3" maxlength="400" required></textarea></label>
-      <fieldset>
-        <legend>La web</legend>
-        <label class="opcion"><input type="radio" name="origen" value="enlace" checked> Ya está publicada</label>
-        <label class="opcion"><input type="radio" name="origen" value="carpeta"> Subir la carpeta desde mi ordenador</label>
-        <label id="c-enlace">Enlace <input id="p-web" inputmode="url" placeholder="https://"></label>
-        <label id="c-carpeta" hidden>Carpeta
-          <input id="p-carpeta" type="file" webkitdirectory multiple>
-          <small id="nota-carpeta">Tiene que incluir index.html. Máximo 300 archivos y 25 MB.</small>
-        </label>
-      </fieldset>
-      <label>Prompt <textarea id="p-prompt" rows="8"></textarea></label>
-      <label>Skills
-        <textarea id="p-skills" rows="4" placeholder="impeccable | Ordenar la pantalla"></textarea>
-        <small>Una por línea: nombre | para qué la usaste | enlace. El enlace es opcional.</small>
+      <h2 id="titulo-form" hidden></h2>
+      <label id="c-enlace">Enlace de tu web
+        <input id="p-web" inputmode="url" placeholder="https://" autocapitalize="none" autocomplete="off" spellcheck="false">
+        <small>Pégalo y ya está. La vista previa, el nombre y la descripción se sacan solos.</small>
       </label>
-      <label>Enlace al código (opcional) <input id="p-codigo" type="url" placeholder="https://github.com/"></label>
-      <label>Color del fondo <input id="p-color" type="color" value="#0f5c46"></label>
-      <p>Todo lo que publiques será público. No incluyas claves, datos personales ni gastos reales.</p>
-      <button class="boton" id="publicar">Publicar</button>
+      <details id="mas">
+        <summary>Añadir prompt, skills y más detalles</summary>
+        <div class="campos">
+          <label>Nombre <input id="p-nombre" maxlength="60" placeholder="Se saca de la web"></label>
+          <label>Descripción <textarea id="p-descripcion" rows="3" maxlength="400" placeholder="Se saca de la web"></textarea></label>
+          <label>Prompt <textarea id="p-prompt" rows="8"></textarea></label>
+          <label>Skills
+            <textarea id="p-skills" rows="4" placeholder="impeccable | Ordenar la pantalla"></textarea>
+            <small>Una por línea: nombre | para qué la usaste | enlace. El enlace es opcional.</small>
+          </label>
+          <label>Enlace al código <input id="p-codigo" inputmode="url" placeholder="https://github.com/"></label>
+          <label>Color del fondo <input id="p-color" type="color" value="#0f5c46"></label>
+          <label class="opcion"><input type="checkbox" id="p-subir"> Mi web no está publicada: subir su carpeta</label>
+          <label id="c-carpeta" hidden>Carpeta
+            <input id="p-carpeta" type="file" webkitdirectory multiple>
+            <small>Tiene que incluir index.html. Máximo 300 archivos y 25 MB.</small>
+          </label>
+        </div>
+      </details>
+      <button class="boton" id="publicar">Añadir a mi página</button>
       <button type="button" class="suelto" id="cancelar" hidden>Cancelar cambios</button>
       <p class="mensaje" id="m-proyecto" role="status"></p>
+      <p><small>Lo que añadas será público. Usa webs sin claves ni datos personales.</small></p>
     </form>
+    <h2 class="otros">Tus proyectos</h2>
+    <ul class="existentes" id="existentes"></ul>
+    <button type="button" class="suelto" id="olvidar">Desconectar y olvidar la clave</button>
   </div>
 </main>
 <script src="subir.js"></script>

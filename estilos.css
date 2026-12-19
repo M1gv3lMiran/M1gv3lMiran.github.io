@@ -91,3 +91,9 @@ pre{margin-top:.85rem;background:#eef1f0;border-radius:.75rem;padding:clamp(1.1r
 .ayuda li{margin-top:.4rem}
 .ayuda summary{cursor:pointer;min-height:2.75rem;align-content:center;font-weight:600}
 @media (max-width:820px){.existentes strong{flex-basis:100%}.existentes li{margin-bottom:.75rem}}
+.gestion .campos{display:grid;gap:1.35rem;padding-top:.75rem}
+.gestion details summary{cursor:pointer;min-height:2.75rem;align-content:center;font-weight:600}
+.gestion #p-web{font-size:1.25rem;padding:1rem}
+.gestion .otros{margin-top:3.5rem}
+.existentes p{flex:1 1 100%;color:#a3230f}
+.existentes p.espera{color:var(--suave)}

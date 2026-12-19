@@ -1,10 +1,12 @@
 // Guarda los proyectos en el repositorio con la API de GitHub.
-// La clave vive solo en esta variable: no se escribe en el navegador ni en los archivos.
+// La clave solo se guarda en este navegador si se marca «Recordar». Nunca va a los archivos.
 const $ = id => document.getElementById(id);
 const DATOS = "proyectos.json";
 const IGNORAR = /(^|\/)(\.git|node_modules|\.DS_Store|Thumbs\.db)(\/|$)/;
 const PRIVADO = /(^|\/)(\.env[^/]*|\.npmrc|\.netrc|id_rsa|id_ed25519|credentials\.json|[^/]+\.(pem|key|p12|pfx))$/i;
-let clave = "", repo = "", rama = "", datos = null, editando = null, ocupado = false;
+const GUARDADA = "escaparate-clave";
+const COLORES = ["#0f5c46", "#2f58a8", "#d9482f", "#f2b632", "#7a2e4d"];
+let clave = "", repo = "", rama = "", datos = null, editando = null, ocupado = false, turno = 0, colorElegido = false;
 
 async function api(ruta, opciones = {}) {
   let r;
@@ -76,10 +78,32 @@ function prepararCarpeta() {
 }
 
 function urlSegura(texto, campo) {
+  let t = texto.trim().replace(/^http:\/\//i, "https://");
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(t)) t = "https://" + t;
   let u;
-  try { u = new URL(texto); } catch { u = null; }
-  if (!u || u.protocol !== "https:") throw new Error(campo + " debe empezar por https://");
+  try { u = new URL(t); } catch { u = null; }
+  if (!u || u.protocol !== "https:" || !u.hostname.includes(".") || u.username) throw new Error(campo + " no parece una dirección web. Cópialo entero, por ejemplo https://mi-web.com");
   return u.href;
+}
+
+// Si se pega el repositorio en vez de la web, se usa su página de GitHub Pages.
+function webDesdeEnlace(texto) {
+  const url = urlSegura(texto, "El enlace");
+  const u = new URL(url);
+  const [usuario, nombre] = u.pathname.split("/").filter(Boolean);
+  if (u.hostname.replace(/^www\./, "") !== "github.com" || !nombre) return { web: url, codigo: "" };
+  const limpio = nombre.replace(/\.git$/, "");
+  const sitio = usuario.toLowerCase() + ".github.io";
+  return { web: "https://" + sitio + "/" + (limpio.toLowerCase() === sitio ? "" : limpio + "/"), codigo: "https://github.com/" + usuario + "/" + limpio };
+}
+
+function nombreProvisional(web) {
+  const u = new URL(web);
+  const trozo = u.pathname.split("/").filter(x => x && !/\.html?$/.test(x)).pop() || u.hostname.replace(/^www\./, "").split(".")[0];
+  let t = trozo;
+  try { t = decodeURIComponent(trozo); } catch { /* se deja como está */ }
+  t = t.replace(/[-_]+/g, " ").trim();
+  return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 60);
 }
 
 function crearId(nombre, usados) {
@@ -99,22 +123,42 @@ function direccionPublica() {
   return "https://" + usuario + ".github.io/" + (nombre === usuario + ".github.io" ? "" : repo.split("/")[1] + "/");
 }
 
-// Espera a que GitHub Pages sirva la versión nueva.
-async function esperarPagina(marca) {
+const pausa = ms => new Promise(bien => setTimeout(bien, ms));
+
+// Espera a que GitHub haga la foto y a que la página pública la enseñe.
+async function seguir(id) {
+  const mio = ++turno;
   const url = direccionPublica();
-  for (let i = 0; i < 20; i++) {
-    await new Promise(r => setTimeout(r, 10000));
-    if (datos.actualizado !== marca) return;
+  for (let i = 0; i < 40 && datos.proyectos.some(p => p.id === id && p.pendiente); i++) {
+    await pausa(8000);
+    if (mio !== turno) return;
+    try {
+      const nuevos = JSON.parse(aTexto((await api("/contents/" + DATOS + "?ref=" + encodeURIComponent(rama))).content));
+      if (mio !== turno) return;
+      datos = nuevos;
+    } catch { /* se vuelve a intentar */ }
+  }
+  pintar();
+  const p = datos.proyectos.find(x => x.id === id);
+  if (p?.pendiente) return decir("m-proyecto", "La vista previa está tardando. Mira la pestaña Actions de tu repositorio por si hay un error.", true);
+  if (p?.error) return decir("m-proyecto", p.nombre + ": " + p.error, true);
+  if (p) decir("m-proyecto", "Vista previa de «" + p.nombre + "» guardada. Actualizando tu página…");
+  for (let i = 0; i < 30; i++) {
     try {
       const r = await fetch(url + DATOS + "?t=" + Date.now(), { cache: "no-store" });
-      if (r.ok && (await r.json()).actualizado === marca) return decir("m-proyecto", "Ya está en tu página: " + url);
+      const publicada = r.ok && (await r.json()).actualizado === datos.actualizado;
+      if (mio !== turno) return;
+      if (publicada) return decir("m-proyecto", "Listo. Ya se ve en " + url + (p ? "#" + id : ""));
     } catch { /* todavía no está disponible */ }
+    await pausa(8000);
+    if (mio !== turno) return;
   }
-  decir("m-proyecto", "Guardado en GitHub, pero la página aún no ha cambiado. Comprueba que GitHub Pages esté activado en " + repo + ".");
+  decir("m-proyecto", "Guardado en GitHub. Tu página tardará un poco más en cambiar.");
 }
 
 function bloquear(si) {
   ocupado = si;
+  if (si) turno++;
   document.querySelectorAll("#panel button").forEach(b => { b.disabled = si; });
 }
 
@@ -122,11 +166,12 @@ async function publicar(tarea) {
   if (ocupado) return;
   bloquear(true);
   try {
-    await tarea();
+    const id = await tarea();
+    const pendiente = datos.proyectos.some(p => p.id === id && p.pendiente);
     limpiar();
     pintar();
-    decir("m-proyecto", "Guardado en GitHub. Tu página se actualizará en uno o dos minutos.");
-    esperarPagina(datos.actualizado);
+    decir("m-proyecto", pendiente ? "Guardado. Haciendo la vista previa, tarda uno o dos minutos…" : "Guardado. Actualizando tu página…");
+    seguir(id);
   } catch (e) {
     decir("m-proyecto", e.message, true);
   } finally {
@@ -134,18 +179,20 @@ async function publicar(tarea) {
   }
 }
 
-function origen(valor) {
-  document.querySelector(`[name=origen][value=${valor}]`).checked = true;
-  $("c-enlace").hidden = valor !== "enlace";
-  $("c-carpeta").hidden = valor !== "carpeta";
+function conCarpeta(si) {
+  $("p-subir").checked = si;
+  $("c-carpeta").hidden = !si;
+  $("c-enlace").hidden = si;
 }
 
 function limpiar() {
   editando = null;
+  colorElegido = false;
   $("proyecto").reset();
-  origen("enlace");
-  $("titulo-form").textContent = "Proyecto nuevo";
-  $("publicar").textContent = "Publicar";
+  conCarpeta(false);
+  $("mas").open = false;
+  $("titulo-form").hidden = true;
+  $("publicar").textContent = "Añadir a mi página";
   $("cancelar").hidden = true;
   decir("m-proyecto", "");
 }
@@ -153,20 +200,47 @@ function limpiar() {
 const esPropia = p => !/^https?:/.test(p.web);
 
 function editar(p) {
+  turno++;
   limpiar();
   editando = p.id;
+  colorElegido = true;
   $("titulo-form").textContent = "Cambiar " + p.nombre;
+  $("titulo-form").hidden = false;
   $("publicar").textContent = "Guardar cambios";
   $("cancelar").hidden = false;
+  $("mas").open = true;
   $("p-nombre").value = p.nombre;
   $("p-descripcion").value = p.descripcion;
   $("p-prompt").value = p.prompt;
   $("p-codigo").value = p.codigo || "";
   $("p-color").value = p.color;
   $("p-skills").value = p.skills.map(s => [s.nombre, s.uso, s.enlace].filter(Boolean).join(" | ")).join("\n");
-  if (esPropia(p)) origen("carpeta");
+  if (esPropia(p)) conCarpeta(true);
   else $("p-web").value = p.web;
   $("p-nombre").focus();
+}
+
+function borrar(p) {
+  if (!confirm("¿Borrar «" + p.nombre + "» de tu página?")) return;
+  publicar(async () => {
+    decir("m-proyecto", "Borrando…");
+    const base = await leer();
+    base.datos.proyectos = base.datos.proyectos.filter(x => x.id !== p.id);
+    await guardar(base, borrarCarpeta(base, p.id), "Borrar " + p.nombre);
+    return p.id;
+  });
+}
+
+function renovar(p) {
+  publicar(async () => {
+    decir("m-proyecto", "Pidiendo una foto nueva…");
+    const base = await leer();
+    const actual = base.datos.proyectos.find(x => x.id === p.id);
+    if (!actual) throw new Error("Ese proyecto ya no existe. Recarga la página.");
+    actual.pendiente = true;
+    await guardar(base, [], "Renovar la vista previa de " + p.nombre);
+    return p.id;
+  });
 }
 
 function pintar() {
@@ -174,54 +248,78 @@ function pintar() {
     const li = document.createElement("li");
     const nombre = document.createElement("strong");
     nombre.textContent = p.nombre + (p.ejemplo ? " (ejemplo)" : "");
-    const cambiar = document.createElement("button");
-    cambiar.textContent = "Cambiar";
-    cambiar.setAttribute("aria-label", "Cambiar " + p.nombre);
-    cambiar.onclick = () => editar(p);
-    const borrar = document.createElement("button");
-    borrar.textContent = "Borrar";
-    borrar.setAttribute("aria-label", "Borrar " + p.nombre);
-    borrar.onclick = () => {
-      if (!confirm("¿Borrar «" + p.nombre + "» de tu página?")) return;
-      publicar(async () => {
-        decir("m-proyecto", "Borrando…");
-        const base = await leer();
-        base.datos.proyectos = base.datos.proyectos.filter(x => x.id !== p.id);
-        await guardar(base, borrarCarpeta(base, p.id), "Borrar " + p.nombre);
-      });
-    };
-    for (const b of [cambiar, borrar]) { b.type = "button"; b.className = "suelto"; }
-    li.append(nombre, cambiar, borrar);
+    li.append(nombre, ...[["Cambiar", editar], ["Renovar foto", renovar], ["Borrar", borrar]].map(([texto, accion]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "suelto";
+      b.textContent = texto;
+      b.setAttribute("aria-label", texto + ": " + p.nombre);
+      b.onclick = () => accion(p);
+      return b;
+    }));
+    if (p.pendiente || p.error) {
+      const aviso = document.createElement("p");
+      aviso.textContent = p.pendiente ? "Haciendo la vista previa…" : p.error;
+      aviso.classList.toggle("espera", Boolean(p.pendiente));
+      li.append(aviso);
+    }
     return li;
   }));
 }
 
-$("conexion").addEventListener("submit", async e => {
-  e.preventDefault();
-  const boton = e.submitter || $("conexion").querySelector("button");
+// Puede fallar si el navegador bloquea el almacenamiento.
+function recordada(valor) {
+  try {
+    if (valor === undefined) return JSON.parse(localStorage.getItem(GUARDADA));
+    if (valor) localStorage.setItem(GUARDADA, JSON.stringify(valor));
+    else localStorage.removeItem(GUARDADA);
+  } catch { /* se pedirá la clave otra vez */ }
+  return null;
+}
+
+async function conectar(nuevoRepo, nuevaClave, recordar) {
+  const boton = $("conexion").querySelector("button");
   boton.disabled = true;
   decir("m-conexion", "Conectando…");
   try {
-    repo = $("repo").value.trim();
-    clave = $("clave").value.trim();
+    repo = nuevoRepo.trim();
+    clave = nuevaClave.trim();
     const info = await api("");
     if (info.permissions && !info.permissions.push) throw new Error("Esa clave solo puede leer. Dale permiso «Read and write» en «Contents».");
     rama = info.default_branch;
     datos = (await leer()).datos;
+    recordada(recordar ? { repo, clave } : null);
     $("clave").value = "";
+    decir("m-conexion", "");
     $("conexion").hidden = true;
     $("panel").hidden = false;
     pintar();
-    $("p-nombre").focus();
+    $("p-web").focus();
   } catch (error) {
     clave = "";
+    if (/no acepta la clave/.test(error.message)) recordada(null);
     decir("m-conexion", error.message, true);
   } finally {
     boton.disabled = false;
   }
-});
+}
 
-document.querySelectorAll("[name=origen]").forEach(r => r.addEventListener("change", () => origen(r.value)));
+$("conexion").addEventListener("submit", e => {
+  e.preventDefault();
+  conectar($("repo").value, $("clave").value, $("recordar").checked);
+});
+$("olvidar").addEventListener("click", () => {
+  recordada(null);
+  clave = "";
+  turno++;
+  limpiar();
+  $("recordar").checked = false;
+  $("panel").hidden = true;
+  $("conexion").hidden = false;
+  $("clave").focus();
+});
+$("p-subir").addEventListener("change", e => conCarpeta(e.target.checked));
+$("p-color").addEventListener("input", () => { colorElegido = true; });
 $("cancelar").addEventListener("click", limpiar);
 $("p-carpeta").addEventListener("change", () => {
   try {
@@ -232,40 +330,52 @@ $("p-carpeta").addEventListener("change", () => {
 $("proyecto").addEventListener("submit", e => {
   e.preventDefault();
   publicar(async () => {
-    const conCarpeta = document.querySelector("[name=origen]:checked").value === "carpeta";
+    const subida = $("p-subir").checked;
     const previo = datos.proyectos.find(p => p.id === editando);
-    const archivos = conCarpeta && $("p-carpeta").files.length ? prepararCarpeta() : [];
-    if (conCarpeta && !archivos.length && !(previo && esPropia(previo))) throw new Error("Elige la carpeta de la web.");
-    const web = conCarpeta ? "" : urlSegura($("p-web").value.trim(), "El enlace de la web");
-    const codigo = $("p-codigo").value.trim() && urlSegura($("p-codigo").value.trim(), "El enlace al código");
+    const archivos = subida && $("p-carpeta").files.length ? prepararCarpeta() : [];
+    if (subida && !archivos.length && !(previo && esPropia(previo))) throw new Error("Elige la carpeta de la web.");
+    if (!subida && !$("p-web").value.trim()) throw new Error("Pega el enlace de tu web.");
+    const enlace = subida ? { web: "", codigo: "" } : webDesdeEnlace($("p-web").value);
+    const codigo = $("p-codigo").value.trim() ? urlSegura($("p-codigo").value, "El enlace al código") : enlace.codigo;
     const skills = leerSkills();
+    const nombre = $("p-nombre").value.trim();
+    if (subida && !nombre) throw new Error("Ponle un nombre a la web.");
     decir("m-proyecto", "Guardando…");
 
     const base = await leer();
-    const i = base.datos.proyectos.findIndex(p => p.id === editando);
+    const lista = base.datos.proyectos;
+    const i = lista.findIndex(p => p.id === editando);
     if (editando && i < 0) throw new Error("Ese proyecto ya no existe. Recarga la página.");
-    const id = editando || crearId($("p-nombre").value, new Set(base.datos.proyectos.map(p => p.id)));
-    const anterior = i < 0 ? {} : base.datos.proyectos[i];
+    const repetido = !subida && lista.find(p => p.web === enlace.web && p.id !== editando);
+    if (repetido) throw new Error("Esa web ya está en tu página, como «" + repetido.nombre + "».");
+    const visible = nombre || nombreProvisional(enlace.web);
+    const id = editando || crearId(visible, new Set(lista.map(p => p.id)));
+    const anterior = i < 0 ? {} : lista[i];
 
-    let cambios = [];
+    const cambios = [];
     for (const [n, { f, ruta }] of archivos.entries()) {
       decir("m-proyecto", "Subiendo archivo " + (n + 1) + " de " + archivos.length + "…");
       const blob = await api("/git/blobs", { metodo: "POST", cuerpo: { content: await aBase64(f), encoding: "base64" } });
       cambios.push({ path: "webs/" + id + "/" + ruta, mode: "100644", type: "blob", sha: blob.sha });
     }
-    if (archivos.length || !conCarpeta) cambios.push(...borrarCarpeta(base, id, new Set(cambios.map(c => c.path))));
+    if (archivos.length || !subida) cambios.push(...borrarCarpeta(base, id, new Set(cambios.map(c => c.path))));
 
-    const p = { ...anterior, id, nombre: $("p-nombre").value.trim(), descripcion: $("p-descripcion").value.trim(), codigo, color: $("p-color").value, skills, prompt: $("p-prompt").value.trim() };
+    const descripcion = $("p-descripcion").value.trim();
+    const auto = [!nombre && "nombre", !descripcion && "descripcion", !colorElegido && "color"].filter(Boolean);
+    const p = { ...anterior, id, nombre: visible, descripcion, codigo, skills, prompt: $("p-prompt").value.trim(),
+      color: colorElegido ? $("p-color").value : COLORES[lista.length % COLORES.length] };
     delete p.ejemplo;
-    if (archivos.length) { p.web = "webs/" + id + "/index.html"; p.version = Date.now(); p.captura = ""; }
-    else if (!conCarpeta) {
-      if (web !== anterior.web) p.captura = "";
-      p.web = web;
-      delete p.version;
-    }
-    if (i < 0) base.datos.proyectos.unshift(p);
-    else base.datos.proyectos[i] = p;
-    await guardar(base, cambios, (i < 0 ? "Añadir " : "Cambiar ") + p.nombre);
+    if (archivos.length) { p.web = "webs/" + id + "/index.html"; p.version = Date.now(); }
+    else if (!subida) { p.web = enlace.web; delete p.version; }
+    // Hace falta una foto nueva si la web cambia o si hay datos que sacar de ella.
+    const otraWeb = archivos.length || p.web !== anterior.web;
+    if (otraWeb) { delete p.capturas; delete p.incrustable; delete p.error; }
+    if (otraWeb || !nombre) p.pendiente = true;
+    if (p.pendiente) p.auto = auto;
+    if (i < 0) lista.unshift(p);
+    else lista[i] = p;
+    await guardar(base, cambios, (i < 0 ? "Añadir " : "Cambiar ") + visible);
+    return id;
   });
 });
 
@@ -274,4 +384,10 @@ const m = location.hostname.match(/^([\w-]+)\.github\.io$/);
 if (m) {
   const carpeta = location.pathname.split("/").slice(1, -1)[0];
   $("repo").value = m[1] + "/" + (carpeta || m[1] + ".github.io");
+}
+const previa = recordada();
+if (previa?.clave) {
+  $("repo").value = previa.repo;
+  $("recordar").checked = true;
+  conectar(previa.repo, previa.clave, true);
 }
