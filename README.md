@@ -21,7 +21,7 @@ botón, pero sin la clave no puede cambiar nada.
 
 ## Que una IA escriba el prompt y las skills
 
-«Conectar IA» da la dirección de un servidor MCP que está en Cloudflare Workers. Con
+La página `conectar.html`, que no está enlazada en la portada, da la dirección de un servidor MCP que está en Cloudflare Workers. Con
 él, una IA puede ver los proyectos, leer su código y escribir la descripción, el
 prompt y las skills. No puede añadir ni borrar proyectos.
 
