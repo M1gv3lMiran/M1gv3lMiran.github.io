@@ -12,14 +12,23 @@ La dirección será `https://tu-usuario.github.io`.
 
 ## Añadir, cambiar o borrar proyectos
 
-Pulsa «Subir proyecto» y pega el enlace de la web. GitHub Actions la abre, guarda
-su foto en `capturas/` y saca el nombre y la descripción. El prompt, las skills y
-el resto de detalles son opcionales.
+Pulsa «Subir proyecto» y rellena los datos. Solo se admiten webs de tu GitHub Pages
+o carpetas de tu ordenador. GitHub Actions hace las fotos y las guarda en `capturas/`.
 
 Necesitas una clave de GitHub limitada a este repositorio, con «Contents» en «Read
-and write». La página explica cómo crearla. Cualquiera puede ver el botón, pero sin
-la clave no puede cambiar nada. Si marcas «Recordar», la clave se guarda en ese
-navegador: hazlo solo en un ordenador tuyo.
+and write». La página explica cómo crearla y no la guarda. Cualquiera puede ver el
+botón, pero sin la clave no puede cambiar nada.
+
+## Que Claude escriba el prompt y las skills
+
+`herramientas/mcp-escaparate.mjs` es un servidor MCP sin dependencias. Permite a
+Claude ver los proyectos, leer su código y escribir la descripción, el prompt y las
+skills. No puede añadir, borrar ni cambiar la dirección de las webs.
+
+1. Guarda la clave en el Llavero del Mac. Te la pedirá sin mostrarla:
+   `security add-generic-password -U -a escaparate -s escaparate-github -w`
+2. Añádelo a Claude Code:
+   `claude mcp add --scope user escaparate -- node /ruta/a/mcp-escaparate.mjs`
 
 Todo lo que subas es público. No incluyas claves, datos personales ni gastos reales.
 

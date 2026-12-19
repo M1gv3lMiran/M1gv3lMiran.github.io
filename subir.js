@@ -1,12 +1,10 @@
 // Guarda los proyectos en el repositorio con la API de GitHub.
-// La clave solo se guarda en este navegador si se marca «Recordar». Nunca va a los archivos.
+// La clave vive solo en esta variable: no se escribe en el navegador ni en los archivos.
 const $ = id => document.getElementById(id);
 const DATOS = "proyectos.json";
 const IGNORAR = /(^|\/)(\.git|node_modules|\.DS_Store|Thumbs\.db)(\/|$)/;
 const PRIVADO = /(^|\/)(\.env[^/]*|\.npmrc|\.netrc|id_rsa|id_ed25519|credentials\.json|[^/]+\.(pem|key|p12|pfx))$/i;
-const GUARDADA = "escaparate-clave";
-const COLORES = ["#0f5c46", "#2f58a8", "#d9482f", "#f2b632", "#7a2e4d"];
-let clave = "", repo = "", rama = "", datos = null, editando = null, ocupado = false, turno = 0, colorElegido = false;
+let clave = "", repo = "", rama = "", datos = null, editando = null, ocupado = false, turno = 0;
 
 async function api(ruta, opciones = {}) {
   let r;
@@ -86,24 +84,12 @@ function urlSegura(texto, campo) {
   return u.href;
 }
 
-// Si se pega el repositorio en vez de la web, se usa su página de GitHub Pages.
-function webDesdeEnlace(texto) {
-  const url = urlSegura(texto, "El enlace");
-  const u = new URL(url);
-  const [usuario, nombre] = u.pathname.split("/").filter(Boolean);
-  if (u.hostname.replace(/^www\./, "") !== "github.com" || !nombre) return { web: url, codigo: "" };
-  const limpio = nombre.replace(/\.git$/, "");
-  const sitio = usuario.toLowerCase() + ".github.io";
-  return { web: "https://" + sitio + "/" + (limpio.toLowerCase() === sitio ? "" : limpio + "/"), codigo: "https://github.com/" + usuario + "/" + limpio };
-}
-
-function nombreProvisional(web) {
-  const u = new URL(web);
-  const trozo = u.pathname.split("/").filter(x => x && !/\.html?$/.test(x)).pop() || u.hostname.replace(/^www\./, "").split(".")[0];
-  let t = trozo;
-  try { t = decodeURIComponent(trozo); } catch { /* se deja como está */ }
-  t = t.replace(/[-_]+/g, " ").trim();
-  return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 60);
+// Solo se admiten webs de la cuenta dueña del repositorio.
+function webPropia(texto) {
+  const u = new URL(urlSegura(texto, "El enlace de la web"));
+  const sitio = repo.split("/")[0].toLowerCase() + ".github.io";
+  if (u.hostname !== sitio || u.port) throw new Error("Solo puedes añadir webs tuyas: las de " + sitio + " o una carpeta de tu ordenador.");
+  return u.href;
 }
 
 function crearId(nombre, usados) {
@@ -179,20 +165,18 @@ async function publicar(tarea) {
   }
 }
 
-function conCarpeta(si) {
-  $("p-subir").checked = si;
-  $("c-carpeta").hidden = !si;
-  $("c-enlace").hidden = si;
+function origen(valor) {
+  document.querySelector(`[name=origen][value=${valor}]`).checked = true;
+  $("c-enlace").hidden = valor !== "enlace";
+  $("c-carpeta").hidden = valor !== "carpeta";
 }
 
 function limpiar() {
   editando = null;
-  colorElegido = false;
   $("proyecto").reset();
-  conCarpeta(false);
-  $("mas").open = false;
-  $("titulo-form").hidden = true;
-  $("publicar").textContent = "Añadir a mi página";
+  origen("enlace");
+  $("titulo-form").textContent = "Proyecto nuevo";
+  $("publicar").textContent = "Publicar";
   $("cancelar").hidden = true;
   decir("m-proyecto", "");
 }
@@ -203,19 +187,16 @@ function editar(p) {
   turno++;
   limpiar();
   editando = p.id;
-  colorElegido = true;
   $("titulo-form").textContent = "Cambiar " + p.nombre;
-  $("titulo-form").hidden = false;
   $("publicar").textContent = "Guardar cambios";
   $("cancelar").hidden = false;
-  $("mas").open = true;
   $("p-nombre").value = p.nombre;
   $("p-descripcion").value = p.descripcion;
   $("p-prompt").value = p.prompt;
   $("p-codigo").value = p.codigo || "";
   $("p-color").value = p.color;
   $("p-skills").value = p.skills.map(s => [s.nombre, s.uso, s.enlace].filter(Boolean).join(" | ")).join("\n");
-  if (esPropia(p)) conCarpeta(true);
+  if (esPropia(p)) origen("carpeta");
   else $("p-web").value = p.web;
   $("p-nombre").focus();
 }
@@ -267,17 +248,7 @@ function pintar() {
   }));
 }
 
-// Puede fallar si el navegador bloquea el almacenamiento.
-function recordada(valor) {
-  try {
-    if (valor === undefined) return JSON.parse(localStorage.getItem(GUARDADA));
-    if (valor) localStorage.setItem(GUARDADA, JSON.stringify(valor));
-    else localStorage.removeItem(GUARDADA);
-  } catch { /* se pedirá la clave otra vez */ }
-  return null;
-}
-
-async function conectar(nuevoRepo, nuevaClave, recordar) {
+async function conectar(nuevoRepo, nuevaClave) {
   const boton = $("conexion").querySelector("button");
   boton.disabled = true;
   decir("m-conexion", "Conectando…");
@@ -288,16 +259,14 @@ async function conectar(nuevoRepo, nuevaClave, recordar) {
     if (info.permissions && !info.permissions.push) throw new Error("Esa clave solo puede leer. Dale permiso «Read and write» en «Contents».");
     rama = info.default_branch;
     datos = (await leer()).datos;
-    recordada(recordar ? { repo, clave } : null);
     $("clave").value = "";
     decir("m-conexion", "");
     $("conexion").hidden = true;
     $("panel").hidden = false;
     pintar();
-    $("p-web").focus();
+    $("p-nombre").focus();
   } catch (error) {
     clave = "";
-    if (/no acepta la clave/.test(error.message)) recordada(null);
     decir("m-conexion", error.message, true);
   } finally {
     boton.disabled = false;
@@ -306,20 +275,9 @@ async function conectar(nuevoRepo, nuevaClave, recordar) {
 
 $("conexion").addEventListener("submit", e => {
   e.preventDefault();
-  conectar($("repo").value, $("clave").value, $("recordar").checked);
+  conectar($("repo").value, $("clave").value);
 });
-$("olvidar").addEventListener("click", () => {
-  recordada(null);
-  clave = "";
-  turno++;
-  limpiar();
-  $("recordar").checked = false;
-  $("panel").hidden = true;
-  $("conexion").hidden = false;
-  $("clave").focus();
-});
-$("p-subir").addEventListener("change", e => conCarpeta(e.target.checked));
-$("p-color").addEventListener("input", () => { colorElegido = true; });
+document.querySelectorAll("[name=origen]").forEach(r => r.addEventListener("change", () => origen(r.value)));
 $("cancelar").addEventListener("click", limpiar);
 $("p-carpeta").addEventListener("change", () => {
   try {
@@ -330,26 +288,24 @@ $("p-carpeta").addEventListener("change", () => {
 $("proyecto").addEventListener("submit", e => {
   e.preventDefault();
   publicar(async () => {
-    const subida = $("p-subir").checked;
+    const subida = document.querySelector("[name=origen]:checked").value === "carpeta";
     const previo = datos.proyectos.find(p => p.id === editando);
     const archivos = subida && $("p-carpeta").files.length ? prepararCarpeta() : [];
     if (subida && !archivos.length && !(previo && esPropia(previo))) throw new Error("Elige la carpeta de la web.");
     if (!subida && !$("p-web").value.trim()) throw new Error("Pega el enlace de tu web.");
-    const enlace = subida ? { web: "", codigo: "" } : webDesdeEnlace($("p-web").value);
-    const codigo = $("p-codigo").value.trim() ? urlSegura($("p-codigo").value, "El enlace al código") : enlace.codigo;
+    const web = subida ? "" : webPropia($("p-web").value);
+    const codigo = $("p-codigo").value.trim() ? urlSegura($("p-codigo").value, "El enlace al código") : "";
     const skills = leerSkills();
     const nombre = $("p-nombre").value.trim();
-    if (subida && !nombre) throw new Error("Ponle un nombre a la web.");
     decir("m-proyecto", "Guardando…");
 
     const base = await leer();
     const lista = base.datos.proyectos;
     const i = lista.findIndex(p => p.id === editando);
     if (editando && i < 0) throw new Error("Ese proyecto ya no existe. Recarga la página.");
-    const repetido = !subida && lista.find(p => p.web === enlace.web && p.id !== editando);
+    const repetido = !subida && lista.find(p => p.web === web && p.id !== editando);
     if (repetido) throw new Error("Esa web ya está en tu página, como «" + repetido.nombre + "».");
-    const visible = nombre || nombreProvisional(enlace.web);
-    const id = editando || crearId(visible, new Set(lista.map(p => p.id)));
+    const id = editando || crearId(nombre, new Set(lista.map(p => p.id)));
     const anterior = i < 0 ? {} : lista[i];
 
     const cambios = [];
@@ -360,21 +316,18 @@ $("proyecto").addEventListener("submit", e => {
     }
     if (archivos.length || !subida) cambios.push(...borrarCarpeta(base, id, new Set(cambios.map(c => c.path))));
 
-    const descripcion = $("p-descripcion").value.trim();
-    const auto = [!nombre && "nombre", !descripcion && "descripcion", !colorElegido && "color"].filter(Boolean);
-    const p = { ...anterior, id, nombre: visible, descripcion, codigo, skills, prompt: $("p-prompt").value.trim(),
-      color: colorElegido ? $("p-color").value : COLORES[lista.length % COLORES.length] };
+    const p = { ...anterior, id, nombre, descripcion: $("p-descripcion").value.trim(), codigo, skills, prompt: $("p-prompt").value.trim(),
+      color: $("p-color").value };
+    delete p.auto;
     delete p.ejemplo;
     if (archivos.length) { p.web = "webs/" + id + "/index.html"; p.version = Date.now(); }
-    else if (!subida) { p.web = enlace.web; delete p.version; }
-    // Hace falta una foto nueva si la web cambia o si hay datos que sacar de ella.
+    else if (!subida) { p.web = web; delete p.version; }
+    // Hace falta una foto nueva si la web cambia.
     const otraWeb = archivos.length || p.web !== anterior.web;
-    if (otraWeb) { delete p.capturas; delete p.incrustable; delete p.error; }
-    if (otraWeb || !nombre) p.pendiente = true;
-    if (p.pendiente) p.auto = auto;
+    if (otraWeb) { delete p.capturas; delete p.incrustable; delete p.error; p.pendiente = true; }
     if (i < 0) lista.unshift(p);
     else lista[i] = p;
-    await guardar(base, cambios, (i < 0 ? "Añadir " : "Cambiar ") + visible);
+    await guardar(base, cambios, (i < 0 ? "Añadir " : "Cambiar ") + nombre);
     return id;
   });
 });
@@ -385,9 +338,5 @@ if (m) {
   const carpeta = location.pathname.split("/").slice(1, -1)[0];
   $("repo").value = m[1] + "/" + (carpeta || m[1] + ".github.io");
 }
-const previa = recordada();
-if (previa?.clave) {
-  $("repo").value = previa.repo;
-  $("recordar").checked = true;
-  conectar(previa.repo, previa.clave, true);
-}
+// Borra la clave que pudo guardar una versión anterior de esta página.
+try { localStorage.removeItem("escaparate-clave"); } catch { /* sin almacenamiento */ }
