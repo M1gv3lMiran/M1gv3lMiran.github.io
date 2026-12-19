@@ -1,0 +1,82 @@
+{
+  "actualizado": "2026-12-19T20:00:00.000Z",
+  "skills": [
+    {
+      "id": "impeccable",
+      "nombre": "impeccable",
+      "uso": "Diseñar, revisar y pulir una web entera.",
+      "enlace": "https://github.com/pbakaus/impeccable",
+      "autor": "pbakaus"
+    },
+    {
+      "id": "taste-copywriting",
+      "nombre": "taste-copywriting",
+      "uso": "Escribir textos claros para la web.",
+      "enlace": "https://github.com/Leonxlnx/taste-skill",
+      "autor": "Leonxlnx"
+    },
+    {
+      "id": "animate",
+      "nombre": "animate",
+      "uso": "Decidir qué se anima y construirlo bien.",
+      "enlace": "https://github.com/emilkowalski/skills",
+      "autor": "emilkowalski"
+    },
+    {
+      "id": "choreograph",
+      "nombre": "choreograph",
+      "uso": "Coordinar varios elementos que se mueven juntos.",
+      "enlace": "https://github.com/emilkowalski/skills",
+      "autor": "emilkowalski"
+    },
+    {
+      "id": "gestures",
+      "nombre": "gestures",
+      "uso": "Hacer que arrastrar y deslizar siga al dedo.",
+      "enlace": "https://github.com/emilkowalski/skills",
+      "autor": "emilkowalski"
+    },
+    {
+      "id": "animation-performance",
+      "nombre": "animation-performance",
+      "uso": "Conseguir animaciones fluidas.",
+      "enlace": "https://github.com/emilkowalski/skills",
+      "autor": "emilkowalski"
+    },
+    {
+      "id": "break-ui",
+      "nombre": "break-ui",
+      "uso": "Probar la web con nombres largos, listas vacías y cifras enormes.",
+      "enlace": "https://github.com/emilkowalski/skills",
+      "autor": "emilkowalski"
+    },
+    {
+      "id": "fix-layout-shift",
+      "nombre": "fix-layout-shift",
+      "uso": "Evitar que el contenido salte al cargar.",
+      "enlace": "https://github.com/emilkowalski/skills",
+      "autor": "emilkowalski"
+    },
+    {
+      "id": "mobile-native",
+      "nombre": "mobile-native",
+      "uso": "Adaptar la web al móvil para que se sienta como una app.",
+      "enlace": "https://github.com/emilkowalski/skills",
+      "autor": "emilkowalski"
+    },
+    {
+      "id": "game-feel",
+      "nombre": "game-feel",
+      "uso": "Ajustar el salto, los golpes y el movimiento de un juego.",
+      "enlace": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "autor": "gamedev-skills"
+    },
+    {
+      "id": "web-game-playtest",
+      "nombre": "web-game-playtest",
+      "uso": "Probar un juego en el navegador.",
+      "enlace": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "autor": "gamedev-skills"
+    }
+  ]
+}

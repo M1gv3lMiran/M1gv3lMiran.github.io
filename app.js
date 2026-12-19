@@ -148,6 +148,7 @@ async function iniciar() {
     li.append(a);
     return li;
   }));
+  pintarBiblioteca(PROYECTOS).catch(() => { /* la portada funciona sin las skills */ });
   const vacio = !PROYECTOS.length;
   $("vista").hidden = vacio;
   document.querySelector(".ficha").hidden = vacio;
@@ -157,10 +158,10 @@ async function iniciar() {
   cambiarVista(vista);
   mostrar();
 }
-iniciar().catch(() => {
+addEventListener("DOMContentLoaded", () => iniciar().catch(() => {
   $("vista").hidden = true;
   document.querySelector(".ficha").hidden = true;
   const p = document.createElement("p");
   p.textContent = "No se han podido cargar los proyectos. Recarga la página.";
   $("contenido").append(p);
-});
+}));

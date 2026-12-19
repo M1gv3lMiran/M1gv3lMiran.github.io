@@ -1,10 +1,10 @@
 // Guarda los proyectos en el repositorio con la API de GitHub.
 // La clave vive solo en esta variable: no se escribe en el navegador ni en los archivos.
 const $ = id => document.getElementById(id);
-const DATOS = "proyectos.json";
+const DATOS = "proyectos.json", SKILLS = "skills.json";
 const IGNORAR = /(^|\/)(\.git|node_modules|\.DS_Store|Thumbs\.db)(\/|$)/;
 const PRIVADO = /(^|\/)(\.env[^/]*|\.npmrc|\.netrc|id_rsa|id_ed25519|credentials\.json|[^/]+\.(pem|key|p12|pfx))$/i;
-let clave = "", repo = "", rama = "", datos = null, editando = null, ocupado = false, turno = 0;
+let clave = "", repo = "", rama = "", datos = null, biblioteca = null, editando = null, ocupado = false, turno = 0;
 
 async function api(ruta, opciones = {}) {
   let r;
@@ -47,21 +47,24 @@ async function leer() {
   if (arbol.truncated) throw new Error("El repositorio tiene demasiados archivos para gestionarlo desde aquí.");
   const archivo = arbol.tree.find(x => x.path === DATOS);
   if (!archivo) throw new Error("Falta proyectos.json. Sube primero los archivos del escaparate a ese repositorio.");
-  const blob = await api("/git/blobs/" + archivo.sha);
-  return { commit: ref.object.sha, arbolSha: commit.tree.sha, arbol: arbol.tree, datos: JSON.parse(aTexto(blob.content)) };
+  const contenido = async a => JSON.parse(aTexto((await api("/git/blobs/" + a.sha)).content));
+  const deSkills = arbol.tree.find(x => x.path === SKILLS);
+  return { commit: ref.object.sha, arbolSha: commit.tree.sha, arbol: arbol.tree, datos: await contenido(archivo), biblioteca: deSkills ? await contenido(deSkills) : { skills: [] } };
 }
 
-async function guardar(base, cambios, mensaje) {
-  base.datos.actualizado = new Date().toISOString();
-  const tree = [...cambios, { path: DATOS, mode: "100644", type: "blob", content: JSON.stringify(base.datos, null, 2) + "\n" }];
+async function guardar(base, cambios, mensaje, fichero = DATOS) {
+  const nuevo = fichero === SKILLS ? base.biblioteca : base.datos;
+  nuevo.actualizado = new Date().toISOString();
+  const tree = [...cambios, { path: fichero, mode: "100644", type: "blob", content: JSON.stringify(nuevo, null, 2) + "\n" }];
   const arbol = await api("/git/trees", { metodo: "POST", cuerpo: { base_tree: base.arbolSha, tree } });
   const commit = await api("/git/commits", { metodo: "POST", cuerpo: { message: mensaje, tree: arbol.sha, parents: [base.commit] } });
   await api("/git/refs/heads/" + encodeURIComponent(rama), { metodo: "PATCH", cuerpo: { sha: commit.sha, force: false } });
   datos = base.datos;
+  biblioteca = base.biblioteca;
 }
 
-const borrarCarpeta = (base, id, conservar = new Set()) => base.arbol
-  .filter(x => x.type === "blob" && x.path.startsWith("webs/" + id + "/") && !conservar.has(x.path))
+const borrarCarpeta = (base, id, conservar = new Set(), raiz = "webs") => base.arbol
+  .filter(x => x.type === "blob" && x.path.startsWith(raiz + "/" + id + "/") && !conservar.has(x.path))
   .map(x => ({ path: x.path, mode: x.mode, type: "blob", sha: null }));
 
 function prepararCarpeta() {
@@ -92,8 +95,8 @@ function webPropia(texto) {
   return u.href;
 }
 
-function crearId(nombre, usados) {
-  const base = nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "proyecto";
+function crearId(nombre, usados, respaldo = "proyecto") {
+  const base = nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || respaldo;
   let id = base;
   for (let n = 2; usados.has(id); n++) id = base + "-" + n;
   return id;
@@ -110,6 +113,21 @@ function direccionPublica() {
 }
 
 const pausa = ms => new Promise(bien => setTimeout(bien, ms));
+
+// Espera a que la página pública enseñe lo que se acaba de guardar.
+async function esperarPagina(mio, fichero, fecha) {
+  for (let i = 0; i < 30; i++) {
+    try {
+      const r = await fetch(direccionPublica() + fichero + "?t=" + Date.now(), { cache: "no-store" });
+      const publicada = r.ok && (await r.json()).actualizado === fecha;
+      if (mio !== turno) return false;
+      if (publicada) return true;
+    } catch { /* todavía no está disponible */ }
+    await pausa(8000);
+    if (mio !== turno) return false;
+  }
+  return false;
+}
 
 // Espera a que GitHub haga la foto y a que la página pública la enseñe.
 async function seguir(id) {
@@ -129,17 +147,8 @@ async function seguir(id) {
   if (p?.pendiente) return decir("m-proyecto", "La vista previa está tardando. Mira la pestaña Actions de tu repositorio por si hay un error.", true);
   if (p?.error) return decir("m-proyecto", p.nombre + ": " + p.error, true);
   if (p) decir("m-proyecto", "Vista previa de «" + p.nombre + "» guardada. Actualizando tu página…");
-  for (let i = 0; i < 30; i++) {
-    try {
-      const r = await fetch(url + DATOS + "?t=" + Date.now(), { cache: "no-store" });
-      const publicada = r.ok && (await r.json()).actualizado === datos.actualizado;
-      if (mio !== turno) return;
-      if (publicada) return decir("m-proyecto", "Listo. Ya se ve en " + url + (p ? "#" + id : ""));
-    } catch { /* todavía no está disponible */ }
-    await pausa(8000);
-    if (mio !== turno) return;
-  }
-  decir("m-proyecto", "Guardado en GitHub. Tu página tardará un poco más en cambiar.");
+  if (await esperarPagina(mio, DATOS, datos.actualizado)) decir("m-proyecto", "Listo. Ya se ve en " + url + (p ? "#" + id : ""));
+  else if (mio === turno) decir("m-proyecto", "Guardado en GitHub. Tu página tardará un poco más en cambiar.");
 }
 
 function bloquear(si) {
@@ -224,20 +233,25 @@ function renovar(p) {
   });
 }
 
+function filaGestion(x, titulo, acciones) {
+  const li = document.createElement("li");
+  const nombre = document.createElement("strong");
+  nombre.textContent = titulo;
+  li.append(nombre, ...acciones.map(([texto, accion]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "suelto";
+    b.textContent = texto;
+    b.setAttribute("aria-label", texto + ": " + x.nombre);
+    b.onclick = () => accion(x);
+    return b;
+  }));
+  return li;
+}
+
 function pintar() {
   $("existentes").replaceChildren(...datos.proyectos.map(p => {
-    const li = document.createElement("li");
-    const nombre = document.createElement("strong");
-    nombre.textContent = p.nombre + (p.ejemplo ? " (ejemplo)" : "");
-    li.append(nombre, ...[["Cambiar", editar], ["Renovar foto", renovar], ["Borrar", borrar]].map(([texto, accion]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "suelto";
-      b.textContent = texto;
-      b.setAttribute("aria-label", texto + ": " + p.nombre);
-      b.onclick = () => accion(p);
-      return b;
-    }));
+    const li = filaGestion(p, p.nombre + (p.ejemplo ? " (ejemplo)" : ""), [["Cambiar", editar], ["Renovar foto", renovar], ["Borrar", borrar]]);
     if (p.pendiente || p.error) {
       const aviso = document.createElement("p");
       aviso.textContent = p.pendiente ? "Haciendo la vista previa…" : p.error;
@@ -258,13 +272,14 @@ async function conectar(nuevoRepo, nuevaClave) {
     const info = await api("");
     if (info.permissions && !info.permissions.push) throw new Error("Esa clave solo puede leer. Dale permiso «Read and write» en «Contents».");
     rama = info.default_branch;
-    datos = (await leer()).datos;
+    ({ datos, biblioteca } = await leer());
     $("clave").value = "";
     decir("m-conexion", "");
     $("conexion").hidden = true;
     $("panel").hidden = false;
     pintar();
-    $("p-nombre").focus();
+    pintarSkills();
+    $($("zona-skills").hidden ? "p-nombre" : "s-nombre").focus();
   } catch (error) {
     clave = "";
     decir("m-conexion", error.message, true);
@@ -305,7 +320,7 @@ $("proyecto").addEventListener("submit", e => {
     if (editando && i < 0) throw new Error("Ese proyecto ya no existe. Recarga la página.");
     const repetido = !subida && lista.find(p => p.web === web && p.id !== editando);
     if (repetido) throw new Error("Esa web ya está en tu página, como «" + repetido.nombre + "».");
-    const id = editando || crearId(nombre, new Set(lista.map(p => p.id)));
+    const id = editando || crearId(nombre, new Set(["biblioteca", ...lista.map(p => p.id)]));
     const anterior = i < 0 ? {} : lista[i];
 
     const cambios = [];

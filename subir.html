@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://api.github.com https://*.github.io; form-action 'none'; base-uri 'none'">
-<title>Subir proyecto</title>
+<title>Subir a mi página</title>
 <link rel="stylesheet" href="fuente.css">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 <header class="cabecera">
-  <h1>Subir proyecto</h1>
+  <h1>Subir a mi página</h1>
   <p><a href="index.html">Volver al escaparate</a></p>
 </header>
 <main class="gestion">
@@ -39,6 +39,11 @@
   </form>
 
   <div id="panel" hidden>
+    <div class="apartados" role="group" aria-label="Qué quieres gestionar">
+      <button type="button" data-apartado="proyectos" aria-pressed="true">Proyectos</button>
+      <button type="button" data-apartado="skills" aria-pressed="false">Skills</button>
+    </div>
+    <div id="zona-proyectos">
     <h2>Tus proyectos</h2>
     <ul class="existentes" id="existentes"></ul>
     <form id="proyecto">
@@ -70,8 +75,36 @@
       <button type="button" class="suelto" id="cancelar" hidden>Cancelar cambios</button>
       <p class="mensaje" id="m-proyecto" role="status"></p>
     </form>
+    </div>
+    <div id="zona-skills" hidden>
+    <h2>Tus skills</h2>
+    <ul class="existentes" id="skills-existentes"></ul>
+    <form id="skill">
+      <h2 id="titulo-skill">Skill nueva</h2>
+      <fieldset>
+        <legend>De quién es</legend>
+        <label class="opcion"><input type="radio" name="origen-skill" value="carpeta" checked> Es mía, subir su carpeta</label>
+        <label class="opcion"><input type="radio" name="origen-skill" value="enlace"> Es de otra persona, poner su enlace</label>
+        <label id="cs-carpeta">Carpeta
+          <input id="s-carpeta" type="file" webkitdirectory multiple>
+          <small>Tiene que incluir SKILL.md. Máximo 100 archivos y 5 MB.</small>
+        </label>
+        <label id="cs-enlace" hidden>Enlace de GitHub
+          <input id="s-enlace" inputmode="url" placeholder="https://github.com/autor/skill" autocapitalize="none" spellcheck="false">
+          <small>Se enlaza a su autor. No se copian sus archivos.</small>
+        </label>
+      </fieldset>
+      <label>Nombre <input id="s-nombre" maxlength="60" required></label>
+      <label>Para qué sirve <textarea id="s-uso" rows="3" maxlength="300" required></textarea></label>
+      <p>Todo lo que publiques será público. Se buscan claves conocidas antes de subir, pero revisa tú también los archivos.</p>
+      <button class="boton" id="publicar-skill">Publicar skill</button>
+      <button type="button" class="suelto" id="cancelar-skill" hidden>Cancelar cambios</button>
+      <p class="mensaje" id="m-skill" role="status"></p>
+    </form>
+    </div>
   </div>
 </main>
 <script src="subir.js"></script>
+<script src="subir-skills.js"></script>
 </body>
 </html>

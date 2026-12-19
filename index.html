@@ -16,7 +16,7 @@
   <p>Elige una, úsala sin salir de la página y mira cómo la hice. <a id="github" hidden>Ver mi GitHub</a></p>
 </header>
 <main id="contenido">
-  <nav class="lista" aria-label="Proyectos"><ul id="lista"></ul><a class="subir" href="subir.html">Subir proyecto</a></nav>
+  <nav class="lista" aria-label="Proyectos"><ul id="lista"></ul><a class="subir" href="subir.html">Subir proyecto</a><a class="subir" id="ir-skills" href="#biblioteca" hidden>Ver skills</a></nav>
   <section class="escena" id="vista" aria-label="Vista previa" tabindex="-1">
     <div class="barra">
       <div class="tamanos" role="group" aria-label="Tamaño de la vista previa">
@@ -43,9 +43,15 @@
       <pre id="prompt" tabindex="0" aria-label="Texto del prompt"></pre>
     </div>
   </article>
+  <section class="biblioteca" id="biblioteca" aria-labelledby="titulo-biblioteca" hidden>
+    <div class="titulo"><h2 id="titulo-biblioteca">Skills</h2><a href="subir.html#skills">Subir skill</a></div>
+    <p>Instrucciones para que una IA haga mejor cada parte de una web.</p>
+    <ul id="skills-todas"></ul>
+  </section>
   <p class="oculto" id="estado" role="status"></p>
   <noscript><p>Activa JavaScript para ver los proyectos.</p></noscript>
 </main>
 <script src="app.js"></script>
+<script src="biblioteca.js"></script>
 </body>
 </html>

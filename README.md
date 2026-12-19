@@ -23,7 +23,14 @@ botón, pero sin la clave no puede cambiar nada.
 
 La página `conectar.html`, que no está enlazada en la portada, da la dirección de un servidor MCP que está en Cloudflare Workers. Con
 él, una IA puede ver los proyectos, leer su código y escribir la descripción, el
-prompt y las skills. No puede añadir ni borrar proyectos.
+prompt y las skills. También puede añadir o cambiar skills de la biblioteca. No puede
+añadir proyectos, ni borrar proyectos o skills.
+
+## Skills
+
+`skills.json` tiene la lista. Las propias guardan sus archivos en `skills/<id>/` y se
+pueden descargar. Las de otras personas solo se enlazan. Se gestionan en «Subir
+proyecto», apartado «Skills».
 
 Para entrar hay que usar la cuenta de GitHub dueña del escaparate. El permiso viene de
 una GitHub App instalada solo en este repositorio.
