@@ -1,0 +1,45 @@
+name: Vistas previas
+on:
+  push:
+    branches: [main]
+    paths: [proyectos.json, .github/workflows/vista-previa.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: vistas-previas
+jobs:
+  capturar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Hacer las fotos
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.66.1
+          python3 -m http.server 8000 --bind 127.0.0.1 >/dev/null 2>&1 &
+          curl -s --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8000/
+          node herramientas/vista-previa.mjs capturar
+      - name: Guardarlas
+        env:
+          CLAVE: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config credential.helper '!f() { echo username=x-access-token; echo "password=$CLAVE"; }; f'
+          for intento in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            node herramientas/vista-previa.mjs aplicar
+            git add proyectos.json capturas
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Guardar vistas previas"
+            git push -q origin HEAD:main && exit 0
+          done
+          exit 1
