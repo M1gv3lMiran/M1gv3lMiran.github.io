@@ -1,6 +1,6 @@
 {
   "github": "",
-  "actualizado": "",
+  "actualizado": "2026-12-19T18:52:11.615Z",
   "proyectos": [
     {
       "id": "gastos",
@@ -23,7 +23,13 @@
           "enlace": "https://github.com/emilkowalski/skills"
         }
       ],
-      "prompt": "Crea una web para controlar mis gastos del mes.\n\nQuiero ver primero cuánto dinero me queda. Debajo, los gastos por categoría y un formulario corto para añadir uno nuevo.\n\nQue funcione bien en el móvil. Usa datos inventados para la demostración."
+      "prompt": "Crea una web para controlar mis gastos del mes.\n\nQuiero ver primero cuánto dinero me queda. Debajo, los gastos por categoría y un formulario corto para añadir uno nuevo.\n\nQue funcione bien en el móvil. Usa datos inventados para la demostración.",
+      "incrustable": true,
+      "capturas": {
+        "ordenador": "capturas/gastos-ordenador.jpg",
+        "movil": "capturas/gastos-movil.jpg",
+        "fecha": 1797706331615
+      }
     },
     {
       "id": "juego",
@@ -46,7 +52,13 @@
           "enlace": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills"
         }
       ],
-      "prompt": "Convierte mi portfolio en un juego 2D sencillo.\n\nEl personaje camina por una calle con tres puertas: proyectos, sobre mí y contacto. Al llegar a una puerta se abre su información.\n\nSe maneja con las flechas o con botones en el móvil. Añade un enlace al portfolio normal para quien no quiera jugar."
+      "prompt": "Convierte mi portfolio en un juego 2D sencillo.\n\nEl personaje camina por una calle con tres puertas: proyectos, sobre mí y contacto. Al llegar a una puerta se abre su información.\n\nSe maneja con las flechas o con botones en el móvil. Añade un enlace al portfolio normal para quien no quiera jugar.",
+      "incrustable": true,
+      "capturas": {
+        "ordenador": "capturas/juego-ordenador.jpg",
+        "movil": "capturas/juego-movil.jpg",
+        "fecha": 1797706331615
+      }
     },
     {
       "id": "portfolio",
@@ -69,7 +81,13 @@
           "enlace": "https://github.com/emilkowalski/skills"
         }
       ],
-      "prompt": "Diseña mi portfolio en una sola página.\n\nArriba, mi nombre y lo que hago. Después, mis trabajos con imágenes grandes y una forma fácil de contactar conmigo.\n\nTextos cortos y sin frases de relleno."
+      "prompt": "Diseña mi portfolio en una sola página.\n\nArriba, mi nombre y lo que hago. Después, mis trabajos con imágenes grandes y una forma fácil de contactar conmigo.\n\nTextos cortos y sin frases de relleno.",
+      "incrustable": true,
+      "capturas": {
+        "ordenador": "capturas/portfolio-ordenador.jpg",
+        "movil": "capturas/portfolio-movil.jpg",
+        "fecha": 1797706331615
+      }
     }
   ]
 }
