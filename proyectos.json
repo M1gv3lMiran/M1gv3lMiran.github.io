@@ -1,0 +1,75 @@
+{
+  "github": "",
+  "actualizado": "",
+  "proyectos": [
+    {
+      "id": "gastos",
+      "nombre": "Control de gastos",
+      "descripcion": "Una web para apuntar gastos y ver cuánto queda del presupuesto del mes. Esta demostración usa datos inventados.",
+      "web": "demos/gastos/index.html",
+      "codigo": "",
+      "captura": "",
+      "color": "#0f5c46",
+      "ejemplo": true,
+      "skills": [
+        {
+          "nombre": "impeccable",
+          "uso": "Ordenar la pantalla y los datos",
+          "enlace": "https://github.com/pbakaus/impeccable"
+        },
+        {
+          "nombre": "break-ui",
+          "uso": "Probar cifras grandes y listas vacías",
+          "enlace": "https://github.com/emilkowalski/skills"
+        }
+      ],
+      "prompt": "Crea una web para controlar mis gastos del mes.\n\nQuiero ver primero cuánto dinero me queda. Debajo, los gastos por categoría y un formulario corto para añadir uno nuevo.\n\nQue funcione bien en el móvil. Usa datos inventados para la demostración."
+    },
+    {
+      "id": "juego",
+      "nombre": "Portfolio jugable",
+      "descripcion": "Un portfolio que se recorre como un juego. Camina hasta cada puerta para descubrir los proyectos, la presentación y el contacto.",
+      "web": "demos/juego/index.html",
+      "codigo": "",
+      "captura": "",
+      "color": "#f2b632",
+      "ejemplo": true,
+      "skills": [
+        {
+          "nombre": "game-feel",
+          "uso": "Ajustar el salto y el movimiento",
+          "enlace": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills"
+        },
+        {
+          "nombre": "web-game-playtest",
+          "uso": "Probar el juego en el navegador",
+          "enlace": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills"
+        }
+      ],
+      "prompt": "Convierte mi portfolio en un juego 2D sencillo.\n\nEl personaje camina por una calle con tres puertas: proyectos, sobre mí y contacto. Al llegar a una puerta se abre su información.\n\nSe maneja con las flechas o con botones en el móvil. Añade un enlace al portfolio normal para quien no quiera jugar."
+    },
+    {
+      "id": "portfolio",
+      "nombre": "Portfolio",
+      "descripcion": "La versión clásica: quién soy, qué hago y mis trabajos en una sola página.",
+      "web": "demos/portfolio/index.html",
+      "codigo": "",
+      "captura": "",
+      "color": "#d9482f",
+      "ejemplo": true,
+      "skills": [
+        {
+          "nombre": "taste-copywriting",
+          "uso": "Escribir textos claros",
+          "enlace": "https://github.com/Leonxlnx/taste-skill"
+        },
+        {
+          "nombre": "mobile-native",
+          "uso": "Adaptar la página al móvil",
+          "enlace": "https://github.com/emilkowalski/skills"
+        }
+      ],
+      "prompt": "Diseña mi portfolio en una sola página.\n\nArriba, mi nombre y lo que hago. Después, mis trabajos con imágenes grandes y una forma fácil de contactar conmigo.\n\nTextos cortos y sin frases de relleno."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://api.github.com https://*.github.io; form-action 'none'; base-uri 'none'">
+<title>Subir proyecto</title>
+<link rel="stylesheet" href="fuente.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="cabecera">
+  <h1>Subir proyecto</h1>
+  <p><a href="index.html">Volver al escaparate</a></p>
+</header>
+<main class="gestion">
+  <form id="conexion">
+    <label>Repositorio de GitHub
+      <input id="repo" name="username" autocomplete="username" placeholder="tu-usuario/tu-usuario.github.io" pattern="\s*[\w.\-]+/[\w.\-]+\s*" title="Escríbelo así: usuario/repositorio" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <label>Clave de GitHub
+      <input id="clave" name="password" type="password" autocomplete="current-password" required>
+      <small>Solo se usa para hablar con GitHub. Esta página no la guarda.</small>
+    </label>
+    <button class="boton">Conectar</button>
+    <p class="mensaje" id="m-conexion" role="status"></p>
+    <details class="ayuda">
+      <summary>Cómo crear la clave</summary>
+      <ol>
+        <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la página de claves de GitHub</a>.</li>
+        <li>Ponle una fecha de caducidad.</li>
+        <li>En «Repository access», elige «Only select repositories» y marca solo el del escaparate.</li>
+        <li>En los permisos del repositorio, pon «Contents» en «Read and write».</li>
+        <li>Créala, cópiala y pégala aquí. No la compartas con nadie.</li>
+      </ol>
+    </details>
+  </form>
+
+  <div id="panel" hidden>
+    <h2>Tus proyectos</h2>
+    <ul class="existentes" id="existentes"></ul>
+    <form id="proyecto">
+      <h2 id="titulo-form">Proyecto nuevo</h2>
+      <label>Nombre <input id="p-nombre" maxlength="60" required></label>
+      <label>Descripción <textarea id="p-descripcion" rows="3" maxlength="400" required></textarea></label>
+      <fieldset>
+        <legend>La web</legend>
+        <label class="opcion"><input type="radio" name="origen" value="enlace" checked> Ya está publicada</label>
+        <label class="opcion"><input type="radio" name="origen" value="carpeta"> Subir la carpeta desde mi ordenador</label>
+        <label id="c-enlace">Enlace <input id="p-web" inputmode="url" placeholder="https://"></label>
+        <label id="c-carpeta" hidden>Carpeta
+          <input id="p-carpeta" type="file" webkitdirectory multiple>
+          <small id="nota-carpeta">Tiene que incluir index.html. Máximo 300 archivos y 25 MB.</small>
+        </label>
+      </fieldset>
+      <label>Prompt <textarea id="p-prompt" rows="8"></textarea></label>
+      <label>Skills
+        <textarea id="p-skills" rows="4" placeholder="impeccable | Ordenar la pantalla"></textarea>
+        <small>Una por línea: nombre | para qué la usaste | enlace. El enlace es opcional.</small>
+      </label>
+      <label>Enlace al código (opcional) <input id="p-codigo" type="url" placeholder="https://github.com/"></label>
+      <label>Color del fondo <input id="p-color" type="color" value="#0f5c46"></label>
+      <p>Todo lo que publiques será público. No incluyas claves, datos personales ni gastos reales.</p>
+      <button class="boton" id="publicar">Publicar</button>
+      <button type="button" class="suelto" id="cancelar" hidden>Cancelar cambios</button>
+      <p class="mensaje" id="m-proyecto" role="status"></p>
+    </form>
+  </div>
+</main>
+<script src="subir.js"></script>
+</body>
+</html>
