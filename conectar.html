@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+<title>Conectar una IA</title>
+<link rel="stylesheet" href="fuente.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="cabecera">
+  <h1>Conectar una IA</h1>
+  <p><a href="index.html">Volver al escaparate</a></p>
+</header>
+<main class="gestion conectar">
+  <p>Conecta tu IA para que lea tus webs y escriba su prompt, sus skills y su descripción.</p>
+  <label>Dirección del servidor MCP
+    <input id="direccion" value="https://escaparate-mcp.escaparate-mcp.workers.dev/mcp" readonly>
+  </label>
+  <button type="button" class="boton" data-copiar="direccion">Copiar dirección</button>
+
+  <h2>En Claude</h2>
+  <ol>
+    <li>Abre <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">los conectores de Claude</a>.</li>
+    <li>Añade un conector personalizado y pega la dirección.</li>
+    <li>Pulsa «Conectar» y entra con la cuenta de GitHub dueña de este escaparate. Otras cuentas no pueden entrar.</li>
+  </ol>
+  <p>En otras IA, busca la opción de añadir un servidor MCP remoto y usa la misma dirección.</p>
+
+  <h2>Qué pedirle</h2>
+  <label>Ejemplo
+    <textarea id="ejemplo" rows="4" readonly>Usa el escaparate. Lee el código de Portfolio jugable y escribe el mejor prompt y las skills para volver a hacerlo. Enséñamelo antes de publicarlo.</textarea>
+  </label>
+  <button type="button" class="boton" data-copiar="ejemplo">Copiar ejemplo</button>
+
+  <h2>Qué puede hacer</h2>
+  <p>Puede ver tus proyectos, sus fotos y su código, y publicar el prompt, las skills y la descripción. No puede añadir ni borrar proyectos.</p>
+  <p>Para quitarle el acceso, borra el conector en tu IA o revoca la app «Escaparate» en <a href="https://github.com/settings/apps/authorizations" target="_blank" rel="noopener">GitHub</a>.</p>
+  <p class="oculto" id="estado" role="status"></p>
+</main>
+<script src="conectar.js"></script>
+</body>
+</html>
