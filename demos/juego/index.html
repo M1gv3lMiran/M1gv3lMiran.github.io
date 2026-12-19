@@ -1,0 +1,28 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portfolio jugable (demostración)</title>
+<link rel="stylesheet" href="../../fuente.css"><style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#f2b632;color:#1b1a2b;font:500 1.15rem/1.4 "Public Sans",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}header{position:relative;padding:clamp(1.25rem,4vw,3rem);max-width:46rem}h1{font-size:clamp(2.2rem,6vw,4.75rem);line-height:1;margin:0 0 .75rem}#m{margin:0;font-size:1.25rem;min-height:3.6em}
+#b{position:fixed;inset:auto 1.25rem 1.25rem;display:flex;gap:.6rem}#b button{font:inherit;font-weight:650;min-height:3.25rem;padding:0 1.2rem;border:0;border-radius:.4rem;background:#fff;color:#1b1a2b;touch-action:none;user-select:none;-webkit-user-select:none}#b button:last-of-type{margin-left:auto}
+#n{position:fixed;right:1.5rem;top:1.5rem;color:inherit}:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(max-width:700px){#b{inset-inline:.75rem;gap:.4rem}#b button{padding:0 .8rem;font-size:1.05rem}#n{position:static;display:inline-block;padding:.5rem 0}}
+</style></head><body><canvas id="c" aria-hidden="true"></canvas><header><h1>Camina hasta una puerta</h1><p id="m" role="status"></p><a id="n" href="../portfolio/index.html">Ver portfolio normal</a></header>
+<div id="b"><button data-k="ArrowLeft">Izquierda</button><button data-k="ArrowRight">Derecha</button><button data-k="ArrowUp">Saltar</button></div>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d"),m=document.getElementById("m"),k=new Set,MUNDO=2100;
+const puertas=[{x:620,n:"Proyectos",t:"Proyectos: aquí irían tus mejores webs.",f:"#d9482f"},{x:1180,n:"Sobre mí",t:"Sobre mí: aquí contarías quién eres y qué te gusta hacer.",f:"#0f5c46"},{x:1740,n:"Contacto",t:"Contacto: aquí pondrías tu correo o tus redes.",f:"#2f58a8"}];
+const inicio="Usa las flechas para moverte y saltar, o los botones de abajo.";let W,H,j={x:180,y:0,v:0,d:1},dentro=null,antes=0,raf=0;
+m.textContent=inicio;
+function tam(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);pinta()}
+function pinta(){const s=H-Math.max(110,H*.2),cam=Math.max(0,Math.min(MUNDO-W,j.x-W*.4));x.fillStyle="#f2b632";x.fillRect(0,0,W,H);
+ x.fillStyle="#e39b22";for(let i=0;i<14;i++){const h=90+(i*67)%130;x.fillRect(i*210-cam*.45,s-h,150,h)}
+ x.fillStyle="#1b1a2b";x.fillRect(0,s,W,H-s);x.textAlign="center";
+ for(const p of puertas){const a=p.x-cam;x.fillStyle=p.f;x.fillRect(a-58,s-170,116,170);x.fillStyle=dentro===p?"#fff3cf":"#1b1a2b";x.fillRect(a-34,s-112,68,112);x.fillStyle="#1b1a2b";x.font='650 22px "Public Sans",system-ui';x.fillText(p.n,a,s-186)}
+ const a=j.x-cam,y=s-j.y;x.fillStyle="#fff";x.fillRect(a-17,y-58,34,44);x.fillRect(a-15,y-14,11,14);x.fillRect(a+4,y-14,11,14);x.fillStyle="#1b1a2b";x.fillRect(a+(j.d>0?3:-11),y-46,8,8)}
+function paso(t){const dt=Math.min((t-antes)/1000||.016,.04);antes=t;const d=(k.has("ArrowRight")?1:0)-(k.has("ArrowLeft")?1:0);if(d)j.d=d;j.x=Math.max(30,Math.min(MUNDO-30,j.x+d*330*dt));
+ if(k.has("ArrowUp")&&j.y===0)j.v=640;j.v-=1750*dt;j.y=Math.max(0,j.y+j.v*dt);if(j.y===0)j.v=0;
+ const p=puertas.find(p=>Math.abs(p.x-j.x)<50)||null;if(p!==dentro){dentro=p;m.textContent=p?p.t:inicio}pinta();raf=k.size||j.y>0?requestAnimationFrame(paso):0}
+function ya(){if(!raf){antes=performance.now();raf=requestAnimationFrame(paso)}}
+const T=["ArrowLeft","ArrowRight","ArrowUp"];
+addEventListener("keydown",e=>{if(T.includes(e.key)){e.preventDefault();k.add(e.key);ya()}});addEventListener("keyup",e=>k.delete(e.key));addEventListener("blur",()=>k.clear());
+document.querySelectorAll("[data-k]").forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);k.add(b.dataset.k);ya()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>k.delete(b.dataset.k);b.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();k.add(b.dataset.k);ya()}};b.onkeyup=()=>k.delete(b.dataset.k)});
+addEventListener("resize",tam);tam();document.fonts.ready.then(pinta);
+</script></body></html>
