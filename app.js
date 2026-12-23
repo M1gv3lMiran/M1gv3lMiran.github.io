@@ -1,102 +1,57 @@
 const $ = id => document.getElementById(id);
-const TAMANOS = { ordenador: [1280, 800], movil: [390, 760] };
+// Las skills tienen su propia página: los enlaces antiguos siguen llegando.
+if (location.hash === "#biblioteca") location.replace("skills.html");
 let PROYECTOS = [];
 let actual = null;
 let vista = matchMedia("(max-width: 820px)").matches ? "movil" : "ordenador";
 let probando = false;
+let freno = 0;
 
 function enlace(el, url) {
   el.hidden = !url;
   if (url) el.href = url;
 }
 
-// Texto blanco u oscuro según el color de fondo del proyecto.
-function textoSobre(hex) {
-  const [r, g, b] = [1, 3, 5].map(i => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
-  });
-  return .2126 * r + .7152 * g + .0722 * b > .19 ? "#14201d" : "#ffffff";
-}
-
-function medir() {
-  const [ancho, alto] = TAMANOS[vista];
-  const hueco = $("hueco");
-  const maxAlto = Math.max(360, Math.min(innerHeight * .78, 760));
-  const escala = Math.min(hueco.clientWidth / ancho, maxAlto / alto, 1);
-  const marco = $("marco");
-  marco.style.width = ancho * escala + "px";
-  marco.style.height = alto * escala + "px";
-  marco.style.marginLeft = -ancho * escala / 2 + "px";
-  hueco.style.setProperty("--alto", alto * escala + "px");
-  const web = marco.querySelector("iframe");
-  if (web) {
-    web.width = ancho;
-    web.height = alto;
-    web.style.transform = `scale(${escala})`;
-  }
-}
-
-function ponerFoto(img) {
-  img.src = actual.capturas[vista] + "?v=" + actual.capturas.fecha;
-}
-
-// Se enseña la foto guardada. La web real se carga al pulsar «Probar aquí».
-// Si todavía no hay foto, se ve la web, pero sin atrapar el scroll ni el teclado.
-function pintarPieza() {
-  const conWeb = probando || !actual.capturas;
-  let pieza = $("marco").firstElementChild;
-  if (conWeb && pieza?.tagName !== "IFRAME") {
-    pieza = document.createElement("iframe");
-    pieza.title = "Vista previa de " + actual.nombre;
-    pieza.src = actual.web + (actual.version ? "?v=" + actual.version : "");
-    $("marco").replaceChildren(pieza);
-  } else if (!conWeb) {
-    pieza = document.createElement("img");
-    pieza.alt = "Vista previa de " + actual.nombre;
-    ponerFoto(pieza);
-    $("marco").replaceChildren(pieza);
-  }
-  if (conWeb) {
-    pieza.inert = !probando;
-    pieza.style.pointerEvents = probando ? "auto" : "none";
-    if (probando) pieza.focus({ preventScroll: true });
-  }
-  medir();
-}
-
 function probar(si) {
   probando = si;
-  pintarPieza();
-  $("probar").textContent = si ? "Dejar de probar" : "Probar aquí";
+  Galeria.web(PROYECTOS.indexOf(actual), si || !actual.capturas, si);
+  $("probar").textContent = si ? "Cerrar prueba" : "Probar aquí";
   $("probar").setAttribute("aria-pressed", si);
+  if (si) $("vista").scrollIntoView();
+  // El fondo se para mientras se usa una web, cuando el cuadro ya ha crecido.
+  clearTimeout(freno);
+  if (si) freno = setTimeout(() => window.Fondo?.parar("prueba", true), 900);
+  else window.Fondo?.parar("prueba", false);
 }
 
-function cambiarVista(nueva) {
+function cambiarVista(nueva, deGolpe) {
   vista = nueva;
   document.querySelectorAll("[data-vista]").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === vista));
-  const foto = $("marco").querySelector("img");
-  if (foto) ponerFoto(foto);
-  medir();
+  Galeria.cambiarVista(vista, deGolpe);
+}
+
+// Al usar la galería, la dirección cambia sin llenar el historial.
+function elegir(i) {
+  history.replaceState(null, "", "#" + PROYECTOS[i].id);
+  mostrar();
 }
 
 function mostrar() {
   const p = PROYECTOS.find(x => "#" + x.id === location.hash) || actual || PROYECTOS[0];
   if (!p || p === actual) return;
-  const primera = !actual;
+  const primera = !actual, i = PROYECTOS.indexOf(p);
+  if (probando) probar(false);
   actual = p;
   document.querySelectorAll("#lista a").forEach(a => {
     if (a.hash === "#" + p.id) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   });
-  const escena = document.querySelector(".escena");
-  escena.style.setProperty("--escena", p.color);
-  escena.style.setProperty("--sobre", textoSobre(p.color));
+  document.documentElement.style.setProperty("--proyecto", p.color);
+  Galeria.ir(i, primera);
 
-  $("marco").replaceChildren();
   $("probar").hidden = p.incrustable === false;
-
   $("nombre").textContent = p.nombre;
+  $("puesto").textContent = (i + 1) + " de " + PROYECTOS.length;
   $("descripcion").textContent = p.descripcion;
   $("descripcion").hidden = !p.descripcion;
   document.querySelector(".skills").hidden = !p.skills.length;
@@ -104,9 +59,10 @@ function mostrar() {
   $("aviso").hidden = !p.ejemplo;
   enlace($("abrir"), p.web);
   enlace($("codigo"), p.codigo);
+  document.querySelector(".enlaces").hidden = !p.codigo;
   $("prompt").textContent = p.prompt;
   $("prompt").scrollTop = 0;
-  $("copiar").textContent = "Copiar";
+  $("copiar").textContent = "Copiar prompt";
   $("skills").replaceChildren(...p.skills.map(s => {
     const li = document.createElement("li");
     const a = document.createElement(s.enlace ? "a" : "strong");
@@ -118,21 +74,42 @@ function mostrar() {
     return li;
   }));
   probar(false);
-  if (!primera) $("estado").textContent = "Mostrando " + p.nombre;
+  window.Fondo?.medirCalma(); // los textos han cambiado de tamaño
+  if (primera) return;
+  $("estado").textContent = "Mostrando " + p.nombre + ", " + $("puesto").textContent;
+  // La luz sale de la vista previa y recorre las runas.
+  const r = $("galeria").getBoundingClientRect();
+  window.Fondo?.barrido(r.left + r.width / 2, r.top + r.height / 2);
 }
 
 document.querySelectorAll("[data-vista]").forEach(b => b.addEventListener("click", () => cambiarVista(b.dataset.vista)));
 $("probar").addEventListener("click", () => probar(!probando));
+$("anterior").addEventListener("click", () => Galeria.mover(-1));
+$("posterior").addEventListener("click", () => Galeria.mover(1));
+addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !probando) return;
+  probar(false);
+  $("probar").focus();
+});
 $("copiar").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(actual.prompt);
-    $("copiar").textContent = "Copiado";
+    $("copiar").textContent = "Prompt copiado";
     $("estado").textContent = "Prompt copiado";
   } catch {
     getSelection().selectAllChildren($("prompt"));
     $("copiar").textContent = "Texto seleccionado";
     $("estado").textContent = "No se pudo copiar. El texto está seleccionado.";
   }
+});
+// Cualquier enlace a un proyecto lo pone en la galería y sube hasta ella.
+document.addEventListener("click", e => {
+  const a = e.target.closest?.('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !PROYECTOS.some(p => "#" + p.id === a.hash)) return;
+  e.preventDefault();
+  if (a.hash !== location.hash) history.pushState(null, "", a.hash);
+  mostrar();
+  requestAnimationFrame(() => $("vista").scrollIntoView());
 });
 async function iniciar() {
   const respuesta = await fetch("proyectos.json", { cache: "no-cache" });
@@ -148,19 +125,20 @@ async function iniciar() {
     li.append(a);
     return li;
   }));
-  pintarBiblioteca(PROYECTOS).catch(() => { /* la portada funciona sin las skills */ });
   const vacio = !PROYECTOS.length;
-  $("vista").hidden = vacio;
-  document.querySelector(".ficha").hidden = vacio;
+  $("vista").classList.toggle("vacia", vacio);
+  document.querySelector(".ficha").hidden = document.querySelector(".todas").hidden = vacio;
   if (vacio) return;
+  document.querySelector(".todas").hidden = $("anterior").hidden = $("posterior").hidden = PROYECTOS.length < 2;
   addEventListener("hashchange", mostrar);
-  new ResizeObserver(medir).observe($("hueco"));
-  cambiarVista(vista);
+  addEventListener("popstate", mostrar);
+  cambiarVista(vista, true);
+  Galeria.montar(PROYECTOS, elegir);
   mostrar();
 }
 addEventListener("DOMContentLoaded", () => iniciar().catch(() => {
-  $("vista").hidden = true;
-  document.querySelector(".ficha").hidden = true;
+  $("vista").classList.add("vacia");
+  document.querySelector(".ficha").hidden = document.querySelector(".todas").hidden = true;
   const p = document.createElement("p");
   p.textContent = "No se han podido cargar los proyectos. Recarga la página.";
   $("contenido").append(p);

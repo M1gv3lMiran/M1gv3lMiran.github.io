@@ -7,13 +7,15 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://api.github.com https://*.github.io; form-action 'none'; base-uri 'none'">
 <title>Subir a mi página</title>
+<meta name="theme-color" content="#0b0e09">
 <link rel="stylesheet" href="fuente.css">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<header class="cabecera">
-  <h1>Subir a mi página</h1>
-  <p><a href="index.html">Volver al escaparate</a></p>
+<header class="cabecera corta">
+  <h1 data-calma>Subir a mi página</h1>
+  <p data-calma><a href="index.html">Volver al escaparate</a></p>
+  <button type="button" class="quieto" data-fondo-pausa hidden>Pausar fondo</button>
 </header>
 <main class="gestion">
   <form id="conexion">
@@ -104,6 +106,7 @@
     </div>
   </div>
 </main>
+<script src="fondo.js" data-intensidad="0.75"></script>
 <script src="subir.js"></script>
 <script src="subir-skills.js"></script>
 </body>

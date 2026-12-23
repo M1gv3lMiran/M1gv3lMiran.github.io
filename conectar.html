@@ -6,21 +6,25 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; form-action 'none'; base-uri 'none'">
 <title>Conectar una IA</title>
+<meta name="theme-color" content="#0b0e09">
 <link rel="stylesheet" href="fuente.css">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<header class="cabecera">
-  <h1>Conectar una IA</h1>
-  <p><a href="index.html">Volver al escaparate</a></p>
+<header class="cabecera corta">
+  <h1 data-calma>Conectar una IA</h1>
+  <p data-calma><a href="index.html">Volver al escaparate</a></p>
+  <button type="button" class="quieto" data-fondo-pausa hidden>Pausar fondo</button>
 </header>
 <main class="gestion conectar">
+  <section>
   <p>Conecta tu IA para que lea tus webs y escriba su prompt, sus skills y su descripción.</p>
   <label>Dirección del servidor MCP
     <input id="direccion" value="https://escaparate-mcp.escaparate-mcp.workers.dev/mcp" readonly>
   </label>
   <button type="button" class="boton" data-copiar="direccion">Copiar dirección</button>
-
+  </section>
+  <section>
   <h2>En Claude</h2>
   <ol>
     <li>Abre <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">los conectores de Claude</a>.</li>
@@ -28,18 +32,22 @@
     <li>Pulsa «Conectar» y entra con la cuenta de GitHub dueña de este escaparate. Otras cuentas no pueden entrar.</li>
   </ol>
   <p>En otras IA, busca la opción de añadir un servidor MCP remoto y usa la misma dirección.</p>
-
+  </section>
+  <section>
   <h2>Qué pedirle</h2>
   <label>Ejemplo
     <textarea id="ejemplo" rows="4" readonly>Usa el escaparate. Lee el código de Portfolio jugable y escribe el mejor prompt y las skills para volver a hacerlo. Enséñamelo antes de publicarlo.</textarea>
   </label>
   <button type="button" class="boton" data-copiar="ejemplo">Copiar ejemplo</button>
-
+  </section>
+  <section>
   <h2>Qué puede hacer</h2>
   <p>Puede ver tus proyectos, sus fotos y su código, y publicar el prompt, las skills y la descripción. También puede añadir o cambiar skills de tu biblioteca. No puede añadir proyectos, ni borrar proyectos o skills.</p>
   <p>Para quitarle el acceso, borra el conector en tu IA o revoca la app «Escaparate» en <a href="https://github.com/settings/apps/authorizations" target="_blank" rel="noopener">GitHub</a>.</p>
+  </section>
   <p class="oculto" id="estado" role="status"></p>
 </main>
+<script src="fondo.js" data-intensidad="0.75"></script>
 <script src="conectar.js"></script>
 </body>
 </html>

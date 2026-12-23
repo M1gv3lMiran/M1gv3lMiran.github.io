@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills para hacer webs</title>
+<meta name="description" content="Instrucciones para que una IA haga mejor cada parte de una web.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e09'/%3E%3Cpath d='M9 26V6l14 20V6L9 26' fill='none' stroke='%23a6f246' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0e09">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/im-fell-double-pica@5.3.1/400.css" integrity="sha384-RoybTRAAOeAQ1XML88WQw4nYm69DCw33nuTHsMycX26X7WDkWN/sllLmJpXpSMqr" crossorigin="anonymous">
+<link rel="stylesheet" href="fuente.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body class="portada">
+<a class="saltar" href="#biblioteca">Ir a las skills</a>
+<header class="cabecera corta" data-calma>
+  <nav class="atajos" aria-label="Página">
+    <a href="index.html">Webs</a>
+    <a href="skills.html" aria-current="page">Skills</a>
+    <a href="subir.html#skills">Subir skill</a>
+    <button type="button" data-fondo-pausa hidden>Pausar fondo</button>
+  </nav>
+  <h1>Skills</h1>
+</header>
+<main class="biblioteca" id="biblioteca" tabindex="-1" data-calma>
+  <p>Instrucciones para que una IA haga mejor cada parte de una web.</p>
+  <ul id="skills-todas"></ul>
+  <p class="oculto" id="estado" role="status"></p>
+  <noscript><p>Activa JavaScript para ver las skills.</p></noscript>
+</main>
+<script src="fondo.js"></script>
+<script src="biblioteca.js"></script>
+</body>
+</html>

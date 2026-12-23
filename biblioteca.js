@@ -1,5 +1,6 @@
-// Apartado «Skills» de la portada. Las propias se descargan; las de otros se enlazan.
+// Página de skills. Las propias se descargan; las de otros se enlazan.
 (() => {
+  const $ = id => document.getElementById(id);
   const el = (tipo, texto, clase) => {
     const e = document.createElement(tipo);
     if (texto) e.textContent = texto;
@@ -85,17 +86,18 @@
 
   function fila(s, proyectos) {
     const li = el("li");
-    li.append(el("h3", s.nombre), el("p", s.uso));
+    const texto = el("div", "", "texto");
+    texto.append(el("p", s.uso));
+    li.append(el("h2", s.nombre), texto);
     const webs = proyectos.filter(p => p.skills.some(x => x.nombre.toLowerCase() === s.nombre.toLowerCase()));
     if (webs.length) {
       const p = el("p", "En ", "donde");
       webs.forEach((w, i) => {
         const a = el("a", w.nombre);
-        a.href = "#" + w.id;
-        a.addEventListener("click", () => $("vista").scrollIntoView());
+        a.href = "index.html#" + w.id;
         p.append(i ? ", " : "", a);
       });
-      li.append(p);
+      texto.append(p);
     }
     const acciones = el("div", "", "acciones");
     if (s.archivos) acciones.append(boton("Descargar", s, descargar, "No se pudo descargar"), boton("Copiar", s, copiar, "No se pudo copiar"));
@@ -109,13 +111,17 @@
     return li;
   }
 
-  window.pintarBiblioteca = async proyectos => {
-    const r = await fetch("skills.json", { cache: "no-cache" });
-    if (!r.ok) return;
-    const { skills } = await r.json();
-    if (!skills.length) return;
-    $("skills-todas").replaceChildren(...skills.map(s => fila(s, proyectos)));
-    $("biblioteca").hidden = $("ir-skills").hidden = false;
-    if (location.hash === "#biblioteca") $("biblioteca").scrollIntoView();
+  const leer = async archivo => {
+    const r = await fetch(archivo, { cache: "no-cache" });
+    if (!r.ok) throw new Error("No se pudo leer " + archivo);
+    return r.json();
   };
+
+  async function iniciar() {
+    // Si fallan los proyectos, la lista sale igual, sin decir en qué web se usa cada skill.
+    const [{ skills }, { proyectos }] = await Promise.all([leer("skills.json"), leer("proyectos.json").catch(() => ({ proyectos: [] }))]);
+    if (skills.length) $("skills-todas").replaceChildren(...skills.map(s => fila(s, proyectos)));
+    else $("skills-todas").before(el("p", "Todavía no hay skills."));
+  }
+  iniciar().catch(() => $("skills-todas").before(el("p", "No se han podido cargar las skills. Recarga la página.")));
 })();

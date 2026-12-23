@@ -5,53 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mis webs, para probar aquí</title>
 <meta name="description" content="Prueba mis páginas web sin salir de aquí y mira cómo las hice: descripción, prompt y skills.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c46'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e09'/%3E%3Cpath d='M9 26V6l14 20V6L9 26' fill='none' stroke='%23a6f246' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0e09">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/im-fell-double-pica@5.3.1/400.css" integrity="sha384-RoybTRAAOeAQ1XML88WQw4nYm69DCw33nuTHsMycX26X7WDkWN/sllLmJpXpSMqr" crossorigin="anonymous">
 <link rel="stylesheet" href="fuente.css">
 <link rel="stylesheet" href="estilos.css">
 </head>
-<body>
+<body class="portada">
 <a class="saltar" href="#vista">Ir a la vista previa</a>
-<header class="cabecera">
-  <h1>Mis webs, para probar aquí</h1>
-  <p>Elige una, úsala sin salir de la página y mira cómo la hice. <a id="github" hidden>Ver mi GitHub</a></p>
-</header>
 <main id="contenido">
-  <nav class="lista" aria-label="Proyectos"><ul id="lista"></ul><a class="subir" href="subir.html">Subir proyecto</a><a class="subir" id="ir-skills" href="#biblioteca" hidden>Ver skills</a></nav>
   <section class="escena" id="vista" aria-label="Vista previa" tabindex="-1">
-    <div class="barra">
+    <header class="cabecera" data-calma>
+      <nav class="atajos" aria-label="Página">
+        <a href="index.html" aria-current="page">Webs</a>
+        <a href="skills.html">Skills</a>
+        <a href="subir.html">Subir web</a>
+        <a id="github" hidden>Ver mi GitHub</a>
+        <button type="button" data-fondo-pausa hidden>Pausar fondo</button>
+      </nav>
+      <h1>Mis webs, para probar aquí</h1>
+    </header>
+    <div class="galeria" id="galeria" role="group" tabindex="0" aria-label="Galería de webs. Usa las flechas izquierda y derecha para cambiar."></div>
+    <div class="pie" data-calma>
+      <h2 id="nombre"></h2>
+      <p id="puesto"></p>
+    </div>
+    <div class="barra" role="group" aria-label="Acciones de la web elegida">
+      <button type="button" class="flecha" id="anterior" aria-label="Web anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button>
       <div class="tamanos" role="group" aria-label="Tamaño de la vista previa">
         <button type="button" data-vista="ordenador">Ordenador</button>
         <button type="button" data-vista="movil">Móvil</button>
       </div>
-      <button type="button" id="probar" aria-pressed="false">Probar aquí</button>
+      <button type="button" class="boton" id="probar" aria-pressed="false">Probar aquí</button>
+      <a class="tranquilo" id="abrir">Abrir la web</a>
+      <button type="button" class="flecha" id="posterior" aria-label="Web siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
     </div>
-    <div class="hueco" id="hueco"><div class="marco" id="marco"></div></div>
   </section>
   <article class="ficha" aria-labelledby="nombre">
-    <div class="resumen">
-      <h2 id="nombre"></h2>
+    <div class="resumen" data-calma>
       <p class="aviso" id="aviso" hidden>Proyecto de ejemplo</p>
       <p id="descripcion"></p>
-      <p class="enlaces"><a class="boton" id="abrir">Abrir la web</a> <a id="codigo">Ver el código</a></p>
+      <p class="enlaces"><a id="codigo">Ver el código</a></p>
     </div>
-    <div class="skills">
+    <div class="skills" data-calma>
       <h3>Skills para hacerla</h3>
       <ul id="skills"></ul>
     </div>
-    <div class="prompt">
-      <div class="titulo"><h3>El prompt</h3><button type="button" id="copiar">Copiar</button></div>
+    <div class="prompt" data-calma>
+      <h3>El prompt</h3>
+      <button type="button" class="tranquilo" id="copiar">Copiar prompt</button>
       <pre id="prompt" tabindex="0" aria-label="Texto del prompt"></pre>
     </div>
   </article>
-  <section class="biblioteca" id="biblioteca" aria-labelledby="titulo-biblioteca" hidden>
-    <div class="titulo"><h2 id="titulo-biblioteca">Skills</h2><a href="subir.html#skills">Subir skill</a></div>
-    <p>Instrucciones para que una IA haga mejor cada parte de una web.</p>
-    <ul id="skills-todas"></ul>
-  </section>
+  <nav class="todas" aria-labelledby="titulo-todas" data-calma>
+    <h2 id="titulo-todas">Todas las webs</h2>
+    <ul id="lista"></ul>
+  </nav>
   <p class="oculto" id="estado" role="status"></p>
   <noscript><p>Activa JavaScript para ver los proyectos.</p></noscript>
 </main>
+<script src="fondo.js"></script>
+<script src="galeria.js"></script>
 <script src="app.js"></script>
-<script src="biblioteca.js"></script>
 </body>
 </html>
