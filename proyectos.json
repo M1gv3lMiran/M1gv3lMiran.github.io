@@ -1,6 +1,6 @@
 {
   "github": "",
-  "actualizado": "2026-12-19T19:08:38.915Z",
+  "actualizado": "2026-12-23T13:16:01.220Z",
   "proyectos": [
     {
       "id": "retos-rap",
@@ -85,7 +85,7 @@
       "capturas": {
         "ordenador": "capturas/gastos-ordenador.jpg",
         "movil": "capturas/gastos-movil.jpg",
-        "fecha": 1798031368487
+        "fecha": 1798031761220
       },
       "partes": [
         {
@@ -130,8 +130,7 @@
           "abrir": "[data-v=vPlan]",
           "prompt": "Haz solo la tarjeta «Suscripciones», con los pagos que se repiten.\n\n- Título y, a la derecha, el total al mes. Las anuales cuentan una doceava parte.\n- Cada fila: icono de repetición de 40px, nombre, cuándo se cobra y el próximo cobro («Cada mes, el día 12 · próximo cobro 12 ene»), importe y una × para quitarla. Ordenadas por próximo cobro.\n- Debajo, un formulario: nombre, importe, «Cada mes» o «Cada año» y día. Si es anual, aparece también el mes. Botón «Añadir» a todo el ancho.\n- Si el día no existe en un mes corto, se cobra el último día de ese mes.\n- Avisa con una frase de qué falta en el formulario.\n\nEstilo: fondo casi negro #0a0a0b, texto #f5f5f5, texto secundario #b8b8b8. Va en una tarjeta de cristal: rgba(10,10,12,.66) con backdrop-filter blur(26px), borde de 1px rgba(255,255,255,.18), esquinas de 24px y relleno de 20px. Letra Inter; títulos y cifras en Space Grotesk 700 con tabular-nums. Verde #5fe39a si va bien y rojo #ff6b62 si se pasa. Importes en formato español: «68,90 €».\n\nHazlo con HTML semántico, CSS y JavaScript sin librerías, con datos inventados. Que se use con teclado, con botones de 44px como mínimo, se vea bien a 390px y respete prefers-reduced-motion. No hagas el resto de la página."
         }
-      ],
-      "pendiente": true
+      ]
     }
   ]
 }
