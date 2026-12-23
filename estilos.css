@@ -99,6 +99,27 @@ h3{font:400 1.75rem/1.2 var(--titulos)}
 .prompt .tranquilo{margin-top:1rem}
 pre{margin-top:1.5rem;background:#0d120a;border-radius:1rem;padding:clamp(1.25rem,3vw,2.5rem);max-height:27rem;overflow:auto;font:inherit;text-align:left;color:#dfe5d2;white-space:pre-wrap;overflow-wrap:anywhere}
 
+/* Ver la web por partes. Con sitio, el prompt sale junto al cuadro; si no, en un panel fijo abajo. */
+.portada main{position:relative}
+.cuadro iframe[data-partes]{transform-origin:0 0;transition:transform .5s cubic-bezier(.65,0,.2,1)}
+.cuadro iframe[data-partes=cargando]{opacity:0}
+.parte{position:fixed;z-index:4;inset:auto 0 0;display:flex;flex-direction:column;height:46svh;min-height:17rem;max-width:46rem;margin:0 auto;padding:1rem 1.25rem calc(1rem + env(safe-area-inset-bottom));border-radius:var(--radio) var(--radio) 0 0;background:#151b10;box-shadow:0 .6rem 2rem #0009;animation:parte-sube .3s var(--ease-out)}
+.parte-titulo{display:flex;align-items:start;justify-content:space-between;gap:1rem}
+.parte h3{padding-top:.3rem;overflow-wrap:anywhere}
+.parte p{color:var(--suave)}
+.parte pre{flex:1 1 0;min-height:0;max-height:none;margin:.6rem 0 .8rem;padding:1rem 1.1rem;font-size:1rem}
+.parte .boton{flex:none}
+@media (min-width:1000px) and (min-height:640px){
+  .parte{position:absolute;z-index:2;inset:var(--parte-arriba) var(--margen) auto auto;width:25rem;height:var(--parte-alto);min-height:19rem;margin:0;padding:1.1rem 1.25rem 1.25rem;border-radius:var(--radio);animation:parte .25s var(--ease-out)}
+}
+@keyframes parte-sube{from{transform:translateY(100%)}}
+@keyframes parte{from{opacity:0;transform:translateX(16px)}}
+.zona-partes{width:fit-content;max-width:46rem;margin:clamp(3rem,7vh,5rem) auto 0;padding-inline:var(--margen);text-align:center}
+.zona-partes p{margin-top:.4rem;color:var(--suave);text-wrap:balance}
+.zona-partes ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.1rem}
+.zona-partes [aria-pressed=true]{background:var(--runa);color:var(--sobre-runa)}
+.zona-partes>.tranquilo{margin-top:1.1rem}
+
 .todas ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem clamp(1.75rem,4vw,3.5rem);max-width:62rem;margin:1.5rem auto 0}
 .todas li{min-width:0}
 .todas a{display:inline-flex;align-items:center;min-height:2.9rem;font:clamp(1.45rem,2.3vw,2rem)/1.2 var(--titulos);color:var(--suave);text-decoration:none;overflow-wrap:anywhere;transition:color .2s ease}
@@ -172,7 +193,7 @@ pre{margin-top:1.5rem;background:#0d120a;border-radius:1rem;padding:clamp(1.25re
   .barra .boton,.barra .tranquilo{grid-row:2;min-width:0;padding-inline:.6rem}
   .barra .boton{grid-column:1/3}
   .barra .tranquilo{grid-column:3/5}
-  .barra .boton[hidden]+.tranquilo{grid-column:1/5}
+  .barra .boton[hidden]~.tranquilo{grid-column:1/5}
   .biblioteca ul{grid-template-columns:1fr}
   .gestion{padding:0 0 2rem}
   .gestion>form,.existentes,#proyecto,#skill,.conectar section{border-radius:0;padding-inline:var(--margen)}
@@ -183,6 +204,8 @@ pre{margin-top:1.5rem;background:#0d120a;border-radius:1rem;padding:clamp(1.25re
 @media (max-height:34rem){.barra{position:static}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .parte{animation:none}
+  .cuadro iframe[data-partes]{transition:none}
   :is(.boton,.tranquilo,.flecha):active{transform:none}
 }
 @media (forced-colors:active){.barra,.boton,.tranquilo,.cuadro{border:1px solid}}

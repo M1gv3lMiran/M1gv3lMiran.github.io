@@ -39,8 +39,21 @@
       </div>
       <button type="button" class="boton" id="probar" aria-pressed="false">Probar aquí</button>
       <a class="tranquilo" id="abrir">Abrir la web</a>
+      <button type="button" class="tranquilo" id="usar" hidden>Usar la web</button>
       <button type="button" class="flecha" id="posterior" aria-label="Web siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
     </div>
+  </section>
+  <aside class="parte" id="parte" aria-labelledby="parte-nombre" hidden>
+    <div class="parte-titulo"><h3 id="parte-nombre"></h3><button type="button" class="tranquilo" id="cerrar-parte">Cerrar</button></div>
+    <p>Prompt para hacer solo esta parte</p>
+    <pre id="parte-prompt" tabindex="0" aria-label="Prompt de esta parte"></pre>
+    <button type="button" class="boton" id="copiar-parte">Copiar prompt</button>
+  </aside>
+  <section class="zona-partes" id="zona-partes" aria-labelledby="titulo-partes" data-calma hidden>
+    <h3 id="titulo-partes">Por partes</h3>
+    <p>Elige una parte, aquí o al pulsar «Probar aquí», y verás el prompt para hacer solo esa.</p>
+    <ul id="partes"></ul>
+    <button type="button" class="tranquilo" id="ver-partes">Ver las partes</button>
   </section>
   <article class="ficha" aria-labelledby="nombre">
     <div class="resumen" data-calma>
@@ -68,5 +81,6 @@
 <script src="fondo.js"></script>
 <script src="galeria.js"></script>
 <script src="app.js"></script>
+<script src="partes.js"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@ const Galeria = (() => {
   let puesto = 0, meta = 0, vel = 0;          // qué cuadro está en el centro (con decimales al moverse)
   let angulo = 0, velAngulo = 0;              // balanceo de los cuadros
   let grande = 0, velGrande = 0, probando = false;
+  let aparte = 0, velAparte = 0, panel = 0, metaPanel = 0; // sitio para el prompt de una parte
   let giro = 1, porGirar = false;             // media vuelta al cambiar ordenador/móvil
   let ancho = 0, alto = 0, arriba = 0, fotograma = 0, antes = 0;
   let arrastre = null, arrastrado = false;
@@ -41,7 +42,7 @@ const Galeria = (() => {
     const tope = innerWidth <= 820 ? 64 : 84;
     const inicio = arriba - escena.offsetTop;
     const crecido = Math.min((innerWidth - (innerWidth <= 820 ? 24 : 320)) / w, (escena.offsetHeight - tope - barra) / h, 1);
-    const central = mezcla(normal, Math.max(normal, crecido), grande);
+    const central = mezcla(mezcla(normal, Math.max(normal, crecido), grande), Math.min(Math.max(normal, crecido), (innerWidth - panel - 120) / w), aparte);
     const vecino = normal * (innerWidth <= 820 ? .62 : .5);
     const aire = innerWidth <= 820 ? 22 : 46;
     cuadros.forEach((c, i) => {
@@ -49,11 +50,11 @@ const Galeria = (() => {
       if (anillo()) d = ((d + n / 2) % n + n) % n - n / 2;
       const a = Math.abs(d), cerca = Math.min(a, 1), s = mezcla(central, vecino, cerca);
       const salto = w * (central + vecino) / 2 + aire;
-      const x = Math.sign(d) * (cerca * salto + Math.max(0, a - 1) * (w * vecino + aire));
+      const x = Math.sign(d) * (cerca * salto + Math.max(0, a - 1) * (w * vecino + aire)) - aparte * panel / 2;
       // Cada vecino cuelga a su altura.
       const cae = cerca * (innerWidth <= 820 ? 40 : 96 + i * 37 % 70) + (inicio - tope) * -grande * (1 - cerca);
       const borde = anillo() ? limitar((n / 2 - a) * 2.5, 0, 1) : 1;
-      const ver = borde * limitar(3.4 - a, 0, 1) * (1 - .8 * grande * cerca);
+      const ver = borde * limitar(3.4 - a, 0, 1) * (1 - .8 * grande * cerca) * (1 - aparte * cerca);
       const visible = ver > .01 && Math.abs(x) - w * s / 2 < innerWidth / 2 + 60;
       c.li.style.visibility = visible ? "" : "hidden";
       if (!visible) return;
@@ -75,6 +76,8 @@ const Galeria = (() => {
       if (!arrastre) puesto = meta;
       vel = angulo = velAngulo = velGrande = 0;
       grande = probando ? 1 : 0;
+      aparte = metaPanel ? 1 : 0;
+      velAparte = 0;
       if (porGirar) { porGirar = false; aplicarVista(); }
       giro = 1;
     } else {
@@ -91,11 +94,15 @@ const Galeria = (() => {
       velGrande += (((probando ? 1 : 0) - grande) * 150 - velGrande * 23) * dt;
       grande += velGrande * dt;
       if (Math.abs((probando ? 1 : 0) - grande) < .0008 && Math.abs(velGrande) < .01) { grande = probando ? 1 : 0; velGrande = 0; }
+      const lado = metaPanel ? 1 : 0;
+      velAparte += ((lado - aparte) * 150 - velAparte * 23) * dt;
+      aparte += velAparte * dt;
+      if (Math.abs(lado - aparte) < .0008 && Math.abs(velAparte) < .01) { aparte = lado; velAparte = 0; }
       if (porGirar) {
         giro -= dt / .13;
         if (giro <= 0) { giro = 0; porGirar = false; aplicarVista(); }
       } else giro = Math.min(1, giro + dt / .17);
-      vivo ||= puesto !== meta || vel !== 0 || Math.abs(angulo) > .02 || Math.abs(velAngulo) > .05 || giro < 1 || porGirar || grande !== (probando ? 1 : 0);
+      vivo ||= puesto !== meta || vel !== 0 || Math.abs(angulo) > .02 || Math.abs(velAngulo) > .05 || giro < 1 || porGirar || grande !== (probando ? 1 : 0) || aparte !== lado;
       if (!vivo) angulo = velAngulo = 0;
     }
     dibujar();
@@ -174,21 +181,39 @@ const Galeria = (() => {
   // Safari no pasa el foco a la web con iframe.focus(): hace falta pedirlo a su ventana.
   const enfocar = marco => { marco.focus({ preventScroll: true }); marco.contentWindow?.focus(); };
 
+  // El cuadro central se aparta para dejar sitio a un panel de ese ancho. Con 0, vuelve.
+  function apartar(sitio) {
+    metaPanel = sitio;
+    if (sitio) panel = sitio;
+    pedir();
+  }
+
   // Enseña la web real dentro del cuadro. Sin foto, se ve la web pero no se puede tocar.
-  function web(i, conWeb, tocar) {
+  // Con alCargar (partes.js), la foto sigue a la vista hasta que la web está lista.
+  function web(i, conWeb, tocar, alCargar) {
     for (const [k, c] of cuadros.entries()) {
       let marco = c.li.querySelector("iframe");
       if (k !== i || !conWeb) { marco?.remove(); continue; }
+      if (marco && (alCargar || marco.dataset.partes)) { marco.remove(); marco = null; }
       if (!marco) {
         marco = document.createElement("iframe");
         marco.title = "Vista previa de " + c.p.nombre;
         [marco.width, marco.height] = TAMANOS[vista];
-        marco.addEventListener("load", () => { if (probando && !marco.inert) enfocar(marco); });
+        marco.addEventListener("load", () => { if (probando && !marco.inert && !alCargar) enfocar(marco); });
+        if (alCargar) {
+          marco.dataset.partes = "cargando";
+          marco.tabIndex = -1;
+          marco.addEventListener("load", () => {
+            if (!marco.isConnected) return;
+            marco.dataset.partes = "lista";
+            alCargar(marco);
+          }, { once: true });
+        }
         marco.src = c.p.web + (c.p.version ? "?v=" + c.p.version : "");
         c.velo.before(marco);
       }
       marco.inert = !tocar;
-      if (tocar) enfocar(marco);
+      if (tocar && !alCargar) enfocar(marco);
     }
     probando = tocar;
     escena.classList.toggle("probando", tocar);
@@ -255,5 +280,5 @@ const Galeria = (() => {
   });
   reducido.addEventListener("change", pedir);
 
-  return { montar, ir, mover, cambiarVista, web };
+  return { montar, ir, mover, cambiarVista, web, apartar };
 })();

@@ -37,94 +37,101 @@
         "ordenador": "capturas/retos-rap-ordenador.jpg",
         "movil": "capturas/retos-rap-movil.jpg",
         "fecha": 1797707318915
-      }
+      },
+      "partes": [
+        {
+          "nombre": "Menú",
+          "selector": "header.barra",
+          "prompt": "Haz solo la barra superior de una web oscura de retos de ciberseguridad.\n\n- Una fila con espacio entre los extremos, relleno vertical de 18px y sin fondo propio. No es fija.\n- Izquierda: la marca «> CPU» en JetBrains Mono 600 de 13px, con espaciado .18em, borde de 1px y el «>» en verde.\n- Derecha: selector con tres enlaces, «CTF · Talent4Cyber», «CTF · Encuentro Málaga» y «Retos RAP», en mayúsculas de 12px. Delante de cada uno, un rombo de 8px: rojo #ff2e43, azul #2f8cff y verde #22e07a. Al final, un botón «Iniciar sesión».\n- El selector lleva borde de 1px y dos esquinas cortadas en diagonal, de 12px, con clip-path.\n- El enlace activo usa aria-current=\"page\", texto blanco, fondo del acento al 22 % y una línea inferior de 2px. Al pasar el ratón, el texto se aclara en .2s.\n- Hasta 560px de ancho, el selector ocupa toda la fila, sus enlaces se reparten el espacio y desaparecen los prefijos «CTF ·» y «Retos».\n\nEstilo común: fondo #030a06, acento #22e07a, acento suave #8ff0b8, texto #e8f6ee, gris #93b3a1 y bordes rgba(40,230,120,.24). Tipografías: Chakra Petch (títulos), IBM Plex Sans (texto, 16px/1.6) y JetBrains Mono (etiquetas y botones). Margen lateral clamp(16px,5vw,72px)."
+        },
+        {
+          "nombre": "Cabecera",
+          "selector": ".heroe",
+          "prompt": "Haz solo la cabecera de presentación de una web oscura de retos de ciberseguridad.\n\n- Alineada a la izquierda, sin caja, con relleno superior clamp(40px,9vw,110px) e inferior clamp(28px,5vw,56px).\n- Línea pequeña: «Retos RAP · Para practicar en la charla», JetBrains Mono 600 de 12px, mayúsculas, espaciado .2em, en verde.\n- h1 «Retos RAP» en Chakra Petch 700, clamp(44px,8.5vw,96px), interlineado .95 y máximo 9ch. «RAP» va en verde y todo el título lleva un resplandor de 40px del acento al 35 %.\n- Párrafo gris de clamp(16px,1.6vw,18px) y máximo 44ch: «Cuatro retos nuevos para poner en práctica lo de la presentación: tres fáciles (criptografía, forense y reversing) y uno de nivel medio de criptografía. Todo se resuelve con herramientas online o la terminal, sin IA.»\n- Debajo, una lista en fila con el número en verde: «2 criptografía», «1 forense», «1 reversing», «0 IA».\n\nEstilo común: fondo #030a06, acento #22e07a, acento suave #8ff0b8, texto #e8f6ee, gris #93b3a1 y bordes rgba(40,230,120,.24). Tipografías: Chakra Petch (títulos), IBM Plex Sans (texto, 16px/1.6) y JetBrains Mono (etiquetas y botones). Margen lateral clamp(16px,5vw,72px)."
+        },
+        {
+          "nombre": "Carrusel de retos",
+          "selector": ".retos",
+          "prompt": "Haz solo un carrusel infinito de tarjetas de retos, a mano y sin librerías.\n\n- Encima, el título «Los retos» (Chakra Petch 600, clamp(22px,3vw,28px)) y a la derecha «Desliza o pulsa una tarjeta» en 12px gris.\n- Zona de 380px de alto y todo el ancho, con los bordes laterales desvanecidos por una máscara. La tarjeta central destaca y las vecinas asoman.\n- Tarjeta: ancho clamp(188px,50vw,390px), separación de 14px, degradado a 160° de rgba(10,40,22,.92) a rgba(4,14,8,.94), borde de 1px y dos esquinas cortadas de 22px. Lleva identificador, categoría con icono, título, una frase, número de ficheros, «Ver reto →» y un número enorme solo en contorno.\n- Tarjetas: RAP-01 Barra escondida (fácil, forense), RAP-02 Portada cifrada (medio, criptografía), RAP-03 Un solo byte (fácil, criptografía) y RAP-04 El cerrojo flojo (fácil, reversing).\n- Por cada paso de distancia al centro: escala −.12 y opacidad −.34.\n- Se mueve con arrastre e inercia (velocidad × 170, máximo 2 tarjetas), rueda horizontal, flechas del teclado, dos botones de 40px y puntos en forma de rombo. En cada fotograma avanza un 15 % de lo que falta.\n- Arrastrar más de 6px no cuenta como clic. Pulsar una vecina la centra y pulsar la activa abre su reto. En móvil, el scroll vertical sigue funcionando (touch-action: pan-y).\n- Con prefers-reduced-motion salta directo, sin animación.\n\nEstilo común: fondo #030a06, acento #22e07a, acento suave #8ff0b8, texto #e8f6ee, gris #93b3a1 y bordes rgba(40,230,120,.24). Tipografías: Chakra Petch (títulos), IBM Plex Sans (texto, 16px/1.6) y JetBrains Mono (etiquetas y botones). Margen lateral clamp(16px,5vw,72px)."
+        },
+        {
+          "nombre": "Ficha de un reto",
+          "selector": ".reto",
+          "prompt": "Haz solo la ficha completa de un reto de ciberseguridad.\n\n- Banda de borde a borde, con línea superior de 1px, relleno vertical clamp(36px,6vw,80px) y un fondo que va de rgba(3,10,6,.74) a rgba(3,10,6,.38) de izquierda a derecha.\n- Cabecera: «RETO RAP-01 · FÁCIL» en 12px verde con espaciado .16em, título «Barra escondida» en Chakra Petch 600 de clamp(30px,4.6vw,52px) y la frase «Eso no está cifrado, solo está escondido.» en cursiva gris de 17px.\n- Datos en una lista dl en fila: categoría, dificultad y tiempo (~10 min).\n- Botón «Solución paso a paso · herramientas», con fondo de acento, alto mínimo de 44px y dos esquinas cortadas de 10px. Al pulsarlo encoge a .97 en .16s.\n- Apartados con título pequeño en mayúsculas verdes: Enunciado, Ficheros (botón para descargar todo y filas con nombre, peso y descripción), el SHA-256 del ZIP y Pistas.\n- Las pistas son elementos details, con un triángulo ▸ que gira 90° en .15s al abrirse.\n\nEstilo común: fondo #030a06, acento #22e07a, acento suave #8ff0b8, texto #e8f6ee, gris #93b3a1 y bordes rgba(40,230,120,.24). Tipografías: Chakra Petch (títulos), IBM Plex Sans (texto, 16px/1.6) y JetBrains Mono (etiquetas y botones). Margen lateral clamp(16px,5vw,72px)."
+        },
+        {
+          "nombre": "Comprobador de flag",
+          "selector": "form.comprobar",
+          "prompt": "Haz solo un formulario para comprobar la flag de un reto, sin servidor.\n\n- Etiqueta «Comprobar flag» en 12px, mayúsculas, color suave y espaciado .16em. Línea discontinua de 1px encima y ancho máximo de 640px.\n- Una fila con un campo de texto (marcador «RAP{...}», JetBrains Mono de 15px, fondo rgba(2,8,4,.86), sin corrector ni autocompletado) y el botón «Comprobar», con borde verde y fondo del acento al 22 %, o al 38 % al pasar el ratón.\n- Al enfocar el campo, borde verde y halo de 3px del acento al 18 %.\n- La flag nunca aparece en el código: guarda solo su SHA-256 en un atributo data-h y compara en el navegador con crypto.subtle.\n- Mensajes debajo, en una zona aria-live=\"polite\": «✓ ¡Correcta!» en #5fd39a y «✗ No es esa. Revisa mayúsculas, llaves y guiones bajos.» en #ffb35a. Reserva su altura para que nada salte.\n- Hasta 560px de ancho, el botón baja debajo del campo.\n\nEstilo común: fondo #030a06, acento #22e07a, acento suave #8ff0b8, texto #e8f6ee, gris #93b3a1 y bordes rgba(40,230,120,.24). Tipografías: Chakra Petch (títulos), IBM Plex Sans (texto, 16px/1.6) y JetBrains Mono (etiquetas y botones). Margen lateral clamp(16px,5vw,72px)."
+        },
+        {
+          "nombre": "Pie",
+          "selector": "footer",
+          "prompt": "Haz solo el pie de una web oscura de retos de ciberseguridad.\n\n- Una línea de texto gris #93b3a1 de 13px, sin caja ni borde, con relleno superior de 24px e inferior de 60px.\n- Texto: «Retos originales creados para la presentación. Flags con formato RAP{...}.» El formato va en JetBrains Mono, dentro de code.\n\nEstilo común: fondo #030a06, acento #22e07a, acento suave #8ff0b8, texto #e8f6ee, gris #93b3a1 y bordes rgba(40,230,120,.24). Tipografías: Chakra Petch (títulos), IBM Plex Sans (texto, 16px/1.6) y JetBrains Mono (etiquetas y botones). Margen lateral clamp(16px,5vw,72px)."
+        }
+      ]
     },
     {
       "id": "gastos",
       "nombre": "Control de gastos",
-      "descripcion": "Una web para apuntar gastos y ver cuánto queda del presupuesto del mes. Esta demostración usa datos inventados.",
+      "descripcion": "Mi web para controlar el dinero semana a semana: lo que me queda, en qué gasto y las suscripciones. Esta demostración usa datos inventados.",
       "web": "demos/gastos/index.html",
       "codigo": "",
       "captura": "",
-      "color": "#0f5c46",
-      "ejemplo": true,
-      "skills": [
-        {
-          "nombre": "impeccable",
-          "uso": "Ordenar la pantalla y los datos",
-          "enlace": "https://github.com/pbakaus/impeccable"
-        },
-        {
-          "nombre": "break-ui",
-          "uso": "Probar cifras grandes y listas vacías",
-          "enlace": "https://github.com/emilkowalski/skills"
-        }
-      ],
-      "prompt": "Crea una web para controlar mis gastos del mes.\n\nQuiero ver primero cuánto dinero me queda. Debajo, los gastos por categoría y un formulario corto para añadir uno nuevo.\n\nQue funcione bien en el móvil. Usa datos inventados para la demostración.",
+      "color": "#6f6f6f",
+      "skills": [],
+      "prompt": "Crea «Mis gastos», una web para controlar mi dinero semana a semana. Datos inventados.\n\nLo primero que quiero ver es cuánto me queda esta semana, en enorme. Pongo un mínimo previsto y un máximo: en verde si gasto menos del mínimo, en blanco dentro del rango y en rojo si me paso.\n\nSecciones:\n- Resumen: lo que queda, barra con el rango, saldo, total del mes comparado con el anterior, media al día, categoría donde más gasto, anillo por categorías y últimos movimientos.\n- Movimientos: gastos e ingresos por día, flechas para cambiar de semana, borrar con «Deshacer» y las últimas ocho semanas comparadas.\n- Plan: rango de la semana y suscripciones mensuales o anuales con su próximo cobro.\n- Un botón + fijo abre un panel para apuntar un gasto o un ingreso: cantidad, concepto, fecha y categoría (Comida, Ocio, Transporte, Compras, Salud y Otros). El panel crece desde el botón en 300ms.\n\nEn el ordenador (desde 1000px), tres columnas a la vez y 1240px de ancho máximo. En el móvil, tres pestañas abajo.\n\nAspecto: blanco, negro y grises. Fondo animado con WebGL de tinta en agua con reflejos de piscina, que cambia de tono al bajar. Encima, tarjetas de cristal oscuro: rgba(10,10,12,.66), desenfoque de 26px, borde rgba(255,255,255,.18) y esquinas de 24px. El color solo significa algo: verde #5fe39a si va bien y rojo #ff6b62 si me paso. Letra Inter; títulos y cifras en Space Grotesk.\n\nMovimiento: las cifras cuentan hasta su valor, las tarjetas entran subiendo una tras otra y al abrir hay una entrada de menos de 2 segundos. Con prefers-reduced-motion, todo quieto.\n\nHTML, CSS y JavaScript sin librerías, en un archivo. Importes en formato español, botones de 44px como mínimo, uso con teclado y sin scroll horizontal a 390px. Comprueba al final que apuntar, borrar, deshacer y cambiar el rango actualizan todas las cifras.",
       "incrustable": true,
       "capturas": {
         "ordenador": "capturas/gastos-ordenador.jpg",
         "movil": "capturas/gastos-movil.jpg",
-        "fecha": 1797706331615
-      }
-    },
-    {
-      "id": "juego",
-      "nombre": "Portfolio jugable",
-      "descripcion": "Un portfolio que se recorre como un juego. Camina hasta cada puerta para descubrir los proyectos, la presentación y el contacto.",
-      "web": "demos/juego/index.html",
-      "codigo": "",
-      "captura": "",
-      "color": "#f2b632",
-      "ejemplo": true,
-      "skills": [
+        "fecha": 1798031368487
+      },
+      "partes": [
         {
-          "nombre": "game-feel",
-          "uso": "Ajustar el salto y el movimiento",
-          "enlace": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills"
+          "nombre": "Lo que queda de la semana",
+          "selector": "#hero",
+          "abrir": "[data-v=vRes]",
+          "prompt": "Haz solo la tarjeta que dice cuánto me queda por gastar esta semana.\n\n- Etiqueta «Te quedan esta semana» y debajo la cantidad enorme: clamp(60px,18vw,104px), interlineado 1.\n- Cada semana tiene un mínimo previsto y un máximo. Por debajo del mínimo, cantidad y frase en verde: «Te sobran 28,90 € de lo previsto». Entre los dos, «Dentro de tu rango». Por encima, en rojo: «Te has pasado 12,30 € del máximo», y la etiqueta cambia a «Te has pasado esta semana».\n- Barra de 12px con esquinas de 6px: el gasto la rellena, una franja clara marca el rango y dos rayas blancas de 2px señalan el mínimo y el máximo. Debajo: «Gastado 31,10 € · mínimo 60,00 € · máximo 100,00 €».\n- Separado por una línea, «Tu saldo ahora» con el saldo a 26px y un botón «Ajustar saldo» que abre un campo con «Guardar».\n- Al cambiar, la cifra cuenta hasta el valor nuevo en 450ms y la barra crece con scaleX en .9s.\n\nEstilo: fondo casi negro #0a0a0b, texto #f5f5f5, texto secundario #b8b8b8. Va en una tarjeta de cristal: rgba(10,10,12,.66) con backdrop-filter blur(26px), borde de 1px rgba(255,255,255,.18), esquinas de 24px y relleno de 20px. Letra Inter; títulos y cifras en Space Grotesk 700 con tabular-nums. Verde #5fe39a si va bien y rojo #ff6b62 si se pasa. Importes en formato español: «68,90 €».\n\nHazlo con HTML semántico, CSS y JavaScript sin librerías, con datos inventados. Que se use con teclado, con botones de 44px como mínimo, se vea bien a 390px y respete prefers-reduced-motion. No hagas el resto de la página."
         },
         {
-          "nombre": "web-game-playtest",
-          "uso": "Probar el juego en el navegador",
-          "enlace": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills"
-        }
-      ],
-      "prompt": "Convierte mi portfolio en un juego 2D sencillo.\n\nEl personaje camina por una calle con tres puertas: proyectos, sobre mí y contacto. Al llegar a una puerta se abre su información.\n\nSe maneja con las flechas o con botones en el móvil. Añade un enlace al portfolio normal para quien no quiera jugar.",
-      "incrustable": true,
-      "capturas": {
-        "ordenador": "capturas/juego-ordenador.jpg",
-        "movil": "capturas/juego-movil.jpg",
-        "fecha": 1797706331615
-      }
-    },
-    {
-      "id": "portfolio",
-      "nombre": "Portfolio",
-      "descripcion": "La versión clásica: quién soy, qué hago y mis trabajos en una sola página.",
-      "web": "demos/portfolio/index.html",
-      "codigo": "",
-      "captura": "",
-      "color": "#d9482f",
-      "ejemplo": true,
-      "skills": [
-        {
-          "nombre": "taste-copywriting",
-          "uso": "Escribir textos claros",
-          "enlace": "https://github.com/Leonxlnx/taste-skill"
+          "nombre": "Resumen del mes",
+          "selector": ".stats",
+          "abrir": "[data-v=vRes]",
+          "prompt": "Haz solo las tres tarjetas con el resumen del mes.\n\n- Rejilla de dos columnas con 12px de separación. La primera tarjeta ocupa las dos; las otras van debajo, una al lado de la otra.\n- «Gastado en diciembre», con el total a 44px y una comparación con el mismo día del mes anterior: «En noviembre, a día 23: 243,50 €».\n- «Media al día», con la cifra a 24px y el mes debajo.\n- «Donde más gastas», con el nombre de la categoría a 20px, su importe y porcentaje, y su icono en un cuadro de 28px arriba a la derecha.\n- Las etiquetas van a 14px, con un punto de color de 8px delante en las dos primeras.\n\nEstilo: fondo casi negro #0a0a0b, texto #f5f5f5, texto secundario #b8b8b8. Va en una tarjeta de cristal: rgba(10,10,12,.66) con backdrop-filter blur(26px), borde de 1px rgba(255,255,255,.18), esquinas de 24px y relleno de 20px. Letra Inter; títulos y cifras en Space Grotesk 700 con tabular-nums. Verde #5fe39a si va bien y rojo #ff6b62 si se pasa. Importes en formato español: «68,90 €».\n\nHazlo con HTML semántico, CSS y JavaScript sin librerías, con datos inventados. Que se use con teclado, con botones de 44px como mínimo, se vea bien a 390px y respete prefers-reduced-motion. No hagas el resto de la página."
         },
         {
-          "nombre": "mobile-native",
-          "uso": "Adaptar la página al móvil",
-          "enlace": "https://github.com/emilkowalski/skills"
+          "nombre": "Gráfico por categoría",
+          "selector": "#vRes > .card:has(.donut)",
+          "abrir": "[data-v=vRes]",
+          "prompt": "Haz solo la tarjeta «Por categoría», con un gráfico de anillo y su lista.\n\n- A la izquierda, un anillo SVG de 136px con trazo de 14 y un hueco pequeño entre tramos. En el centro, el total y «este mes».\n- A la derecha, una fila por categoría ordenada de más a menos gasto: icono de 28px, nombre, importe y porcentaje.\n- Seis categorías en grises, siempre con el mismo tono: Comida #f5f5f5, Ocio #c9c9c9, Transporte #9d9d9d, Compras #6f6f6f, Salud #4a4a4a y Otros #b3b3b3.\n- Los tramos cambian de largo en .9s con stroke-dasharray. Por debajo de 440px, el anillo va centrado encima de la lista.\n- Si no hay gastos: «Aún no hay gastos este mes. Toca + para apuntar el primero.»\n\nEstilo: fondo casi negro #0a0a0b, texto #f5f5f5, texto secundario #b8b8b8. Va en una tarjeta de cristal: rgba(10,10,12,.66) con backdrop-filter blur(26px), borde de 1px rgba(255,255,255,.18), esquinas de 24px y relleno de 20px. Letra Inter; títulos y cifras en Space Grotesk 700 con tabular-nums. Verde #5fe39a si va bien y rojo #ff6b62 si se pasa. Importes en formato español: «68,90 €».\n\nHazlo con HTML semántico, CSS y JavaScript sin librerías, con datos inventados. Que se use con teclado, con botones de 44px como mínimo, se vea bien a 390px y respete prefers-reduced-motion. No hagas el resto de la página."
+        },
+        {
+          "nombre": "Movimientos",
+          "selector": "#movsC",
+          "abrir": "[data-v=vMov]",
+          "prompt": "Haz solo la tarjeta «Movimientos», con los gastos e ingresos de una semana.\n\n- Arriba, el título y dos flechas para cambiar de semana, con «Esta semana» o «14–20 dic» en medio. No se puede pasar de la semana actual.\n- Lista agrupada por día: «Hoy», «Ayer» o «Lun, 21 dic», con el total del día a la derecha.\n- Cada fila: icono de categoría en un cuadro de 40px con esquinas de 13px, concepto y categoría, importe con «−» si es gasto o «+» si es ingreso, y una × para borrar.\n- Al borrar, la fila se va hacia la izquierda en 320ms, las demás suben suavemente y sale un aviso con «Deshacer» durante 6 segundos.\n- Al pie, el resumen: «Gastado 31,10 € · ingresado 0,00 €».\n\nEstilo: fondo casi negro #0a0a0b, texto #f5f5f5, texto secundario #b8b8b8. Va en una tarjeta de cristal: rgba(10,10,12,.66) con backdrop-filter blur(26px), borde de 1px rgba(255,255,255,.18), esquinas de 24px y relleno de 20px. Letra Inter; títulos y cifras en Space Grotesk 700 con tabular-nums. Verde #5fe39a si va bien y rojo #ff6b62 si se pasa. Importes en formato español: «68,90 €».\n\nHazlo con HTML semántico, CSS y JavaScript sin librerías, con datos inventados. Que se use con teclado, con botones de 44px como mínimo, se vea bien a 390px y respete prefers-reduced-motion. No hagas el resto de la página."
+        },
+        {
+          "nombre": "Semanas anteriores",
+          "selector": "#vMov > .card:has(#hL)",
+          "abrir": "[data-v=vMov]",
+          "prompt": "Haz solo la tarjeta «Semanas anteriores», que compara las últimas ocho semanas.\n\n- Una fila por semana, de 44px de alto: las fechas («14–20 dic»), una barra de 10px y el total gastado a la derecha.\n- Todas las barras usan la misma escala. Una franja clara marca el rango previsto y el relleno va en verde si se gastó menos del mínimo, en gris #8c8c8c si está dentro y en rojo si se pasó del máximo. El total usa el mismo criterio.\n- Cada fila es un botón: al pulsarla queda con el fondo rgba(255,255,255,.07) y avisa de qué semana se ha elegido.\n- Al pie: «La franja clara de cada barra es tu rango de esa semana. Toca una para ver sus movimientos.»\n\nEstilo: fondo casi negro #0a0a0b, texto #f5f5f5, texto secundario #b8b8b8. Va en una tarjeta de cristal: rgba(10,10,12,.66) con backdrop-filter blur(26px), borde de 1px rgba(255,255,255,.18), esquinas de 24px y relleno de 20px. Letra Inter; títulos y cifras en Space Grotesk 700 con tabular-nums. Verde #5fe39a si va bien y rojo #ff6b62 si se pasa. Importes en formato español: «68,90 €».\n\nHazlo con HTML semántico, CSS y JavaScript sin librerías, con datos inventados. Que se use con teclado, con botones de 44px como mínimo, se vea bien a 390px y respete prefers-reduced-motion. No hagas el resto de la página."
+        },
+        {
+          "nombre": "Rango de la semana",
+          "selector": "#rango",
+          "abrir": "[data-v=vPlan]",
+          "prompt": "Haz solo la tarjeta «Tu rango de la semana», para fijar el mínimo y el máximo.\n\n- Una explicación corta: el mínimo es lo que creo que voy a gastar; el máximo, lo que no quiero pasar.\n- Dos campos, «Mínimo (€)» y «Máximo (€)», en dos columnas si caben. Alto de 48px, esquinas de 14px, teclado decimal y admiten coma.\n- Botón «Guardar rango» a todo el ancho, blanco #f5f5f5 con texto #0a0a0b y 50px de alto.\n- Si el mínimo es mayor que el máximo: «Pon dos cantidades, con el mínimo menor o igual que el máximo.» Si va bien: «Rango guardado: de 60,00 € a 100,00 €.» Usa role=\"status\".\n\nEstilo: fondo casi negro #0a0a0b, texto #f5f5f5, texto secundario #b8b8b8. Va en una tarjeta de cristal: rgba(10,10,12,.66) con backdrop-filter blur(26px), borde de 1px rgba(255,255,255,.18), esquinas de 24px y relleno de 20px. Letra Inter; títulos y cifras en Space Grotesk 700 con tabular-nums. Verde #5fe39a si va bien y rojo #ff6b62 si se pasa. Importes en formato español: «68,90 €».\n\nHazlo con HTML semántico, CSS y JavaScript sin librerías, con datos inventados. Que se use con teclado, con botones de 44px como mínimo, se vea bien a 390px y respete prefers-reduced-motion. No hagas el resto de la página."
+        },
+        {
+          "nombre": "Suscripciones",
+          "selector": "#subsS",
+          "abrir": "[data-v=vPlan]",
+          "prompt": "Haz solo la tarjeta «Suscripciones», con los pagos que se repiten.\n\n- Título y, a la derecha, el total al mes. Las anuales cuentan una doceava parte.\n- Cada fila: icono de repetición de 40px, nombre, cuándo se cobra y el próximo cobro («Cada mes, el día 12 · próximo cobro 12 ene»), importe y una × para quitarla. Ordenadas por próximo cobro.\n- Debajo, un formulario: nombre, importe, «Cada mes» o «Cada año» y día. Si es anual, aparece también el mes. Botón «Añadir» a todo el ancho.\n- Si el día no existe en un mes corto, se cobra el último día de ese mes.\n- Avisa con una frase de qué falta en el formulario.\n\nEstilo: fondo casi negro #0a0a0b, texto #f5f5f5, texto secundario #b8b8b8. Va en una tarjeta de cristal: rgba(10,10,12,.66) con backdrop-filter blur(26px), borde de 1px rgba(255,255,255,.18), esquinas de 24px y relleno de 20px. Letra Inter; títulos y cifras en Space Grotesk 700 con tabular-nums. Verde #5fe39a si va bien y rojo #ff6b62 si se pasa. Importes en formato español: «68,90 €».\n\nHazlo con HTML semántico, CSS y JavaScript sin librerías, con datos inventados. Que se use con teclado, con botones de 44px como mínimo, se vea bien a 390px y respete prefers-reduced-motion. No hagas el resto de la página."
         }
       ],
-      "prompt": "Diseña mi portfolio en una sola página.\n\nArriba, mi nombre y lo que hago. Después, mis trabajos con imágenes grandes y una forma fácil de contactar conmigo.\n\nTextos cortos y sin frases de relleno.",
-      "incrustable": true,
-      "capturas": {
-        "ordenador": "capturas/portfolio-ordenador.jpg",
-        "movil": "capturas/portfolio-movil.jpg",
-        "fecha": 1797706331615
-      }
+      "pendiente": true
     }
   ]
 }

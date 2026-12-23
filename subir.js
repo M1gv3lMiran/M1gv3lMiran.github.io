@@ -339,7 +339,7 @@ $("proyecto").addEventListener("submit", e => {
     else if (!subida) { p.web = web; delete p.version; }
     // Hace falta una foto nueva si la web cambia.
     const otraWeb = archivos.length || p.web !== anterior.web;
-    if (otraWeb) { delete p.capturas; delete p.incrustable; delete p.error; p.pendiente = true; }
+    if (otraWeb) { delete p.partes; delete p.capturas; delete p.incrustable; delete p.error; p.pendiente = true; }
     if (i < 0) lista.unshift(p);
     else lista[i] = p;
     await guardar(base, cambios, (i < 0 ? "Añadir " : "Cambiar ") + nombre);
