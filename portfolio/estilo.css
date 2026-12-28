@@ -39,18 +39,19 @@ article>:is(.captura,.flujo,.moviles):first-child{margin-bottom:1.75rem}article 
 article.entero{grid-column:1/-1!important}
 video.captura{max-width:158svh;aspect-ratio:16/9;object-fit:cover}
 
-/* las fotos se funden con el fondo por arriba y por abajo */
-.con-foto{background:none}
+/* las dos fotos se funden a negro puro, sin las líneas del fondo; las líneas vuelven poco a poco antes y después */
 .sobre{min-height:125vh;min-height:125svh}
-.sobre .retrato{-webkit-mask:linear-gradient(transparent,#000 24%,#000 72%,transparent);mask:linear-gradient(transparent,#000 24%,#000 72%,transparent)}
-.hackathon{position:relative;color:#fff;padding:clamp(1rem,5vh,3rem) 0 0}
+.con-foto{background:linear-gradient(transparent,rgb(0 0 0/.5) 9%,#000 20%)}
+.sobre .retrato{-webkit-mask:linear-gradient(transparent 12%,rgb(0 0 0/.45) 24%,#000 38%,#000 66%,rgb(0 0 0/.85) 74%,rgb(0 0 0/.45) 84%,rgb(0 0 0/.12) 93%,transparent);mask:linear-gradient(transparent 12%,rgb(0 0 0/.45) 24%,#000 38%,#000 66%,rgb(0 0 0/.85) 74%,rgb(0 0 0/.45) 84%,rgb(0 0 0/.12) 93%,transparent)}
+.hackathon{position:relative;color:#fff;padding:0 0 16rem;background:linear-gradient(#000 calc(100% - 16rem),rgb(0 0 0/.5) calc(100% - 7rem),transparent)}
 .hackathon h3{font-size:clamp(2.6rem,7vw,6.6rem);padding-inline:var(--m)}.hackathon .s{font-weight:300}
 .hackathon p{font-size:1.15rem;margin-top:1rem;max-width:34rem;padding-inline:var(--m);box-sizing:content-box}
-.hackathon picture{display:block;margin-top:.5rem;position:relative;z-index:-1;-webkit-mask:linear-gradient(transparent,#000 22%,#000 66%,transparent);mask:linear-gradient(transparent,#000 22%,#000 66%,transparent)}
-.hackathon img{width:100%;height:auto;filter:grayscale(1) contrast(.96) brightness(.9)}
+.hackathon :is(h3,p){position:relative;z-index:1}
+.hackathon picture{display:block;-webkit-mask:linear-gradient(transparent,rgb(0 0 0/.5) 4%,#000 10%,#000 90%,rgb(0 0 0/.5) 96%,transparent);mask:linear-gradient(transparent,rgb(0 0 0/.5) 4%,#000 10%,#000 90%,rgb(0 0 0/.5) 96%,transparent)}
+.hackathon img{width:100%;height:auto;filter:grayscale(1) contrast(.98) brightness(.95)}
 .foto img,video.captura,.pasos>img{-webkit-mask:linear-gradient(transparent,#000 5%);mask:linear-gradient(transparent,#000 5%)}
-.foto img{-webkit-mask:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
-.obra{padding-top:10vh}
+.foto img{-webkit-mask:linear-gradient(transparent,#000 8%,#000 90%,transparent);mask:linear-gradient(transparent,#000 8%,#000 90%,transparent)}
+.obra{padding-top:0}
 .fin p a{display:inline-block;padding:.6rem 0}
 @media(max-width:46rem){.grande{font-size:1.05rem;padding:1rem 1.1rem}}
 /* comandera: capturas juntas en ordenador, carrusel en móvil */
@@ -108,3 +109,19 @@ article>:is(.captura,.flujo,.moviles,.codigo,.pasos):not(h3){margin-bottom:0}
 @media(max-width:46rem){.puntos{margin:.25rem 0 -.5rem}}
 /* al ir a «Proyectos», el menú no tapa el título */
 #proyectos{scroll-margin-top:5rem}
+/* comandera en ordenador: tres móviles con su marco y el texto al lado */
+@media(min-width:46.01rem){
+  article:has(.moviles){grid-column:1/-1!important}
+  .moviles{gap:1.25rem;overflow:visible}
+  .moviles .captura{flex:0 1 auto;width:min(calc((100% - 2.5rem)/3),36svh);min-width:0;height:auto;border:.5rem solid #050505;border-radius:2.1rem;box-shadow:0 0 0 1px #4c4c4a,0 1.5rem 3rem rgb(0 0 0/.45);filter:grayscale(1) brightness(.9)}
+}
+@media(min-width:68rem){
+  article:has(.moviles){display:grid;grid-template-columns:auto minmax(15rem,1fr);column-gap:3.5rem;align-items:end}
+  article:has(.moviles) h3{grid-column:1/-1}
+  .moviles .captura{width:36svh;flex:none}
+  article:has(.moviles) p{margin:0 0 1rem}
+}
+/* retos: captura de borde a borde */
+.foto{grid-column:1/-1!important}.foto img{width:calc(100% + 2*var(--m));max-width:none;margin-inline:calc(-1*var(--m))}
+.sobre dl{grid-template-columns:repeat(3,auto);justify-content:start;column-gap:2.5rem;max-width:44rem}
+@media(max-width:46rem){.sobre dl{grid-template-columns:1fr 1fr;column-gap:1.25rem}.hackathon{padding-bottom:9rem;background:linear-gradient(#000 calc(100% - 9rem),transparent)}}
