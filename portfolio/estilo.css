@@ -106,3 +106,5 @@ article h3{margin-bottom:clamp(1.5rem,3vw,2.5rem)}
 article>:is(.captura,.flujo,.moviles,.codigo,.pasos):not(h3){margin-bottom:0}
 .foto img{margin-bottom:0}article .pista{margin:.9rem 0 0}
 @media(max-width:46rem){.puntos{margin:.25rem 0 -.5rem}}
+/* al ir a «Proyectos», el menú no tapa el título */
+#proyectos{scroll-margin-top:5rem}
