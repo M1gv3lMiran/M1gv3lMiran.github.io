@@ -1,6 +1,6 @@
 {
   "github": "",
-  "actualizado": "2026-12-23T13:16:01.220Z",
+  "actualizado": "2026-12-30T19:44:26.234Z",
   "proyectos": [
     {
       "id": "retos-rap",
@@ -43,7 +43,13 @@
       "codigo": "",
       "color": "#475569",
       "skills": [],
-      "prompt": ""
+      "prompt": "",
+      "incrustable": true,
+      "capturas": {
+        "ordenador": "capturas/carsforyou-ordenador.jpg",
+        "movil": "capturas/carsforyou-movil.jpg",
+        "fecha": 1798659866234
+      }
     },
     {
       "id": "portfolio",
@@ -53,7 +59,13 @@
       "codigo": "",
       "color": "#c9c9c9",
       "skills": [],
-      "prompt": ""
+      "prompt": "",
+      "incrustable": true,
+      "capturas": {
+        "ordenador": "capturas/portfolio-ordenador.jpg",
+        "movil": "capturas/portfolio-movil.jpg",
+        "fecha": 1798659866234
+      }
     }
   ]
 }
