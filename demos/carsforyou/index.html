@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coche en 3D y ficha editable</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #111113;
+    --ink-soft: #4e4e56;
+    --ink-muted: #4a4a52;
+    --line: rgba(17, 17, 19, 0.10);
+    --line-strong: rgba(17, 17, 19, 0.22);
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-hover: rgba(17, 17, 19, 0.045);
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(17, 17, 19, 0.08);
+    --danger: #c41e1e;
+    --danger-bg: #fef2f2;
+    --danger-border: rgba(196, 30, 30, 0.28);
+    --danger-hover: #fde8e8;
+    --ok-bg: #f5f5f7;
+    --ok-ink: #3a3a42;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-pill: 999px;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: clip;
+    position: relative;
+  }
+
+  body.modal-abierto {
+    overflow: hidden;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 200;
+    min-height: 44px;
+    padding: 10px 18px;
+    background: var(--ink);
+    color: #ffffff;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    transition: top 0.2s var(--ease);
+  }
+
+  .skip-link:focus {
+    top: 12px;
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Humo animado de fondo, fijo en toda la página */
+  #humo {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+
+  /* Foco visible consistente */
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Contenedor principal */
+  .app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 1. Cabecera con efecto cristal translúcido */
+  .cabecera-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .cabecera {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .buscador {
+    flex: 1 1 auto;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .buscador-icono {
+    position: absolute;
+    left: 14px;
+    width: 16px;
+    height: 16px;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .buscador input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px 10px 40px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9375rem;
+    transition: border-color 0.25s var(--ease), background-color 0.25s var(--ease);
+  }
+
+  .buscador input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .buscador input:hover {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .buscador input:focus {
+    border-color: var(--ink);
+    background: #ffffff;
+  }
+
+  /* Botones base */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.22s var(--ease), border-color 0.22s var(--ease), color 0.22s var(--ease), box-shadow 0.22s var(--ease), transform 0.18s var(--ease);
+  }
+
+  .btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--ink);
+  }
+
+  /* Cabecera sin recuadros: solo el contenido, con resaltado al pasar el cursor */
+  .cabecera .btn,
+  .cabecera .buscador input {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .cabecera .btn:hover {
+    background: rgba(17, 17, 19, 0.08);
+    box-shadow: 0 0 0 5px rgba(17, 17, 19, 0.08);
+  }
+
+  .cabecera .buscador input:hover {
+    background: rgba(17, 17, 19, 0.08);
+  }
+
+  .cabecera .buscador input:focus {
+    border-color: var(--ink);
+    background: #ffffff;
+  }
+
+  .btn:active {
+    transform: scale(0.985);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+    transform: none;
+  }
+
+  .btn-primario {
+    background: var(--ink);
+    color: #ffffff;
+    border-color: var(--ink);
+  }
+
+  .btn-primario:hover {
+    background: #27272c;
+    border-color: #27272c;
+  }
+
+  .btn-sutil {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+
+  .btn-sutil:hover {
+    background: var(--surface-hover);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .btn-icono {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Contenido */
+  .contenido {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+    flex: 1 0 auto;
+  }
+
+  /* 2. Sección Coche (protagonista) */
+  .seccion-coche {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100svh - 68px);
+    padding: clamp(20px, 3vw, 32px) 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .etiqueta-seccion {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: clamp(12px, 2.2vw, 20px);
+  }
+
+  .modelo-wrap {
+    width: min(1400px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* La información va saliendo al bajar (la clase .espera solo la pone el script) */
+  .sale {
+    transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  }
+
+  .sale.espera {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+
+  .modelo {
+    position: relative;
+    width: 100%;
+    height: clamp(420px, 76vh, 760px);
+    border-radius: 20px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    isolation: isolate;
+    transition: box-shadow 0.3s var(--ease);
+  }
+
+  .modelo::before {
+    content: "";
+    position: absolute;
+    inset: 5% 2%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 56%, rgba(71, 85, 105, .17), transparent 49%), radial-gradient(ellipse at 50% 55%, rgba(148, 163, 184, .14), transparent 66%);
+    filter: blur(24px);
+  }
+
+  .modelo:active {
+    cursor: grabbing;
+  }
+
+  .modelo:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  .modelo canvas,
+  .modelo-grande canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none;
+  }
+
+  .estado-modelo {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+  }
+
+  .estado-modelo.oculto-suave {
+    opacity: 0;
+  }
+
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--line);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: girar 0.95s linear infinite;
+  }
+
+  @keyframes girar {
+    to { transform: rotate(360deg); }
+  }
+
+  .pie-modelo {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    text-align: center;
+    letter-spacing: 0.01em;
+    max-width: 48ch;
+  }
+
+  /* 3. Ficha del coche */
+  .seccion-ficha {
+    width: 100%;
+    max-width: 780px;
+    margin: clamp(20px, 4vw, 40px) auto 0;
+    padding-top: clamp(28px, 4.5vw, 44px);
+    border-top: 1px solid var(--line);
+  }
+
+  .ficha-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: clamp(24px, 4vw, 36px);
+  }
+
+  .ficha-cabecera .etiqueta-seccion {
+    margin-bottom: 0;
+  }
+
+  .oculto {
+    display: none !important;
+  }
+
+  /* Filas tipográficas limpias con jerarquía de tamaños */
+  .ficha-campos {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .fila {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: clamp(18px, 3vw, 24px) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fila:first-child {
+    padding-top: 0;
+  }
+
+  .etiqueta {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .valor {
+    display: block;
+    width: 100%;
+    color: var(--ink);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  /* Jerarquía tipográfica de los campos */
+  .valor-alias {
+    font-size: clamp(1.85rem, 4.8vw, 3.1rem);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .valor-modelo {
+    font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .valor-chuches {
+    font-size: clamp(1.02rem, 1.6vw, 1.16rem);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .valor-desc {
+    font-size: clamp(0.95rem, 1.25vw, 1rem);
+    font-weight: 400;
+    line-height: 1.72;
+    max-width: 65ch;
+    white-space: pre-wrap;
+  }
+
+  /* Ejemplos entre corchetes claramente distinguibles */
+  .es-ejemplo {
+    color: var(--ink-muted);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* Inputs y textareas al editar */
+  .campo-edit {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-family: inherit;
+    transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+
+  .campo-edit::placeholder {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .campo-edit:hover {
+    border-color: rgba(17, 17, 19, 0.4);
+  }
+
+  .campo-edit:focus {
+    border-color: var(--ink);
+    background: #ffffff;
+  }
+
+  .campo-edit.valor-alias {
+    padding: 10px 14px;
+    min-height: 54px;
+  }
+
+  textarea.campo-edit {
+    min-height: 112px;
+    resize: vertical;
+  }
+
+  /* Subsección: Ficha de fallos */
+  .fallos-bloque {
+    margin-top: clamp(32px, 5vw, 48px);
+  }
+
+  .fallos-cabecera {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .fallos-titulo {
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .lista-fallos {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+    margin-bottom: 22px;
+  }
+
+  .fallo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 0 14px 14px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .fallo::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    border-radius: 2px;
+    background: transparent;
+    transition: background-color 0.22s var(--ease);
+  }
+
+  .fallo.pendiente::before {
+    background: var(--danger);
+  }
+
+  .fallo-texto-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .fallo-nombre {
+    display: block;
+    font-size: 0.98rem;
+    line-height: 1.45;
+    color: var(--ink);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    transition: color 0.2s var(--ease);
+  }
+
+  .fallo.pendiente .fallo-nombre {
+    color: #951616; /* más oscuro que --danger: va directo sobre el humo */
+  }
+
+  .fallo.pendiente .fallo-nombre.es-ejemplo {
+    color: #951616;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .fallo-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+
+  .fallo.pendiente .fallo-input {
+    color: var(--danger);
+    border-color: var(--danger-border);
+  }
+
+  .fallo-input::placeholder {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .estado-btn {
+    min-width: 148px;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: var(--radius-pill);
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+    border: 1px solid var(--line);
+    justify-content: center;
+  }
+
+  .estado-btn:hover {
+    background: #ebebf0;
+    border-color: var(--line-strong);
+  }
+
+  .estado-btn::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6c6c75;
+    flex-shrink: 0;
+    transition: background-color 0.22s var(--ease);
+  }
+
+  .estado-btn.pendiente {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger-border);
+  }
+
+  .estado-btn.pendiente:hover {
+    background: var(--danger-hover);
+    border-color: var(--danger);
+  }
+
+  .estado-btn.pendiente::before {
+    background: var(--danger);
+  }
+
+  /* Overlay pantalla grande del modelo */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.96);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 24px;
+  }
+
+  .overlay.mostrar {
+    display: flex;
+  }
+
+  .overlay-barra {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .modelo-grande {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    flex: 1 1 auto;
+    min-height: 240px;
+    margin: 12px 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modelo-grande:active {
+    cursor: grabbing;
+  }
+
+  .pista-grande {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  /* Responsive */
+  @media (min-width: 720px) {
+    .fila {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 28px;
+    }
+
+    .etiqueta {
+      width: 132px;
+      flex-shrink: 0;
+      padding-top: 4px;
+    }
+
+    .fila .campo-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .fila .campo-wrap {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .cabecera {
+      padding: 12px 16px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .cabecera .btn {
+      width: 100%;
+    }
+
+    .contenido {
+      padding: 0 16px 72px;
+    }
+
+    .modelo {
+      height: clamp(400px, 72vh, 620px);
+      border-radius: 16px;
+    }
+
+    .fallo {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .estado-btn {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .btn-anadir {
+      width: 100%;
+    }
+  }
+
+  /* Preferencia de movimiento reducido */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .spinner {
+      animation: none;
+      border-top-color: var(--ink);
+    }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#ficha">Saltar a la ficha</a>
+
+<canvas id="humo" aria-hidden="true"></canvas>
+
+<div class="app">
+
+  <!-- 1. Cabecera -->
+  <div class="cabecera-wrap">
+    <header class="cabecera" aria-label="Cabecera">
+      <button class="btn" type="button">
+        <svg class="btn-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M5 20a7 7 0 0 1 14 0"></path>
+        </svg>
+        Perfil
+      </button>
+
+      <div class="buscador" role="search">
+        <label class="sr-only" for="buscarAmigos">Buscar amigos</label>
+        <svg class="buscador-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.6-3.6"></path>
+        </svg>
+        <input id="buscarAmigos" type="search" placeholder="Buscar amigos…" autocomplete="off">
+      </div>
+
+      <button class="btn" type="button">Iniciar sesión</button>
+    </header>
+  </div>
+
+  <main class="contenido">
+
+    <!-- 2. Coche -->
+    <section class="seccion-coche" aria-labelledby="tituloCoche">
+      <h1 class="etiqueta-seccion" id="tituloCoche">Coche</h1>
+      <div class="modelo-wrap">
+        <div
+          class="modelo"
+          id="modelo"
+          role="button"
+          tabindex="0"
+          aria-label="Modelo del coche. Arrastra para rotar. Pulsa Enter o haz clic para ampliar"
+        >
+          <div class="estado-modelo" id="estadoModelo" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Cargando modelo…</span>
+          </div>
+        </div>
+        <p class="pie-modelo">Arrastra el modelo para verlo desde cualquier ángulo</p>
+      </div>
+    </section>
+
+    <!-- 3. Ficha del coche -->
+    <section class="seccion-ficha" id="ficha" aria-labelledby="tituloFicha">
+      <div class="ficha-cabecera">
+        <h2 class="etiqueta-seccion" id="tituloFicha">Ficha del coche</h2>
+        <button class="btn" id="btnEditar" type="button" aria-pressed="false">Editar</button>
+      </div>
+
+      <div class="ficha-campos">
+        <div class="fila">
+          <label class="etiqueta" id="lblAlias" for="eAlias">Alias</label>
+          <div class="campo-wrap">
+            <span class="valor valor-alias vista es-ejemplo" id="vAlias" aria-labelledby="lblAlias">[Ponle un alias a tu coche]</span>
+            <input class="campo-edit valor-alias oculto" id="eAlias" type="text" value="[Ponle un alias a tu coche]" placeholder="[Ponle un alias a tu coche]">
+          </div>
+        </div>
+
+        <div class="fila">
+          <label class="etiqueta" id="lblModelo" for="eModelo">Modelo</label>
+          <div class="campo-wrap">
+            <span class="valor valor-modelo vista es-ejemplo" id="vModelo" aria-labelledby="lblModelo">[Marca y modelo de ejemplo]</span>
+            <input class="campo-edit valor-modelo oculto" id="eModelo" type="text" value="[Marca y modelo de ejemplo]" placeholder="[Marca y modelo de ejemplo]">
+          </div>
+        </div>
+
+        <div class="fila">
+          <label class="etiqueta" id="lblChuches" for="eChuches">Chuches</label>
+          <div class="campo-wrap">
+            <span class="valor valor-chuches vista es-ejemplo" id="vChuches" aria-labelledby="lblChuches">[Extra de ejemplo 1], [Extra de ejemplo 2]</span>
+            <input class="campo-edit valor-chuches oculto" id="eChuches" type="text" value="[Extra de ejemplo 1], [Extra de ejemplo 2]" placeholder="[Extra de ejemplo 1], [Extra de ejemplo 2]">
+          </div>
+        </div>
+
+        <div class="fila">
+          <label class="etiqueta" id="lblDesc" for="eDesc">Descripción</label>
+          <div class="campo-wrap">
+            <span class="valor valor-desc vista es-ejemplo" id="vDesc" aria-labelledby="lblDesc">[Texto de ejemplo: cuenta aquí la historia de tu coche]</span>
+            <textarea class="campo-edit valor-desc oculto" id="eDesc" placeholder="[Texto de ejemplo: cuenta aquí la historia de tu coche]">[Texto de ejemplo: cuenta aquí la historia de tu coche]</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="fallos-bloque" aria-labelledby="tituloFallos">
+        <div class="fallos-cabecera">
+          <h3 class="fallos-titulo" id="tituloFallos">Ficha de fallos</h3>
+        </div>
+        <div class="lista-fallos" id="listaFallos"></div>
+        <button class="btn btn-sutil btn-anadir" id="btnAnadirFallo" type="button">Añadir fallo</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Vista ampliada del modelo (un solo WebGLRenderer reutilizado) -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Vista ampliada del coche">
+  <div class="overlay-barra">
+    <button class="btn" id="btnVolver" type="button">Volver</button>
+  </div>
+  <div
+    class="modelo-grande"
+    id="modeloGrande"
+    tabindex="0"
+    aria-label="Modelo en grande. Arrastra o usa las flechas del teclado para rotar"
+  ></div>
+  <p class="pista-grande">Arrastra para rotar &bull; Toca «Volver» para regresar</p>
+</div>
+
+<script src="three.js"></script>
+<script src="modelos.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------------------------------------------------
+   * 1. Humo fluido en toda la página (local, colores #475569 y #94a3b8)
+   *    Con el coche a la vista es más denso en el centro; al bajar
+   *    se suaviza para que el texto se lea bien.
+   *    Sin WebGL queda el resplandor fijo de .modelo::before
+   * --------------------------------------------------------- */
+  (function initHumo() {
+    var lienzo = document.getElementById('humo');
+    var gl = lienzo && lienzo.getContext('webgl', { alpha: true, antialias: false, depth: false });
+    if (!gl) return;
+
+    var vs = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
+    var fs = [
+      'precision highp float;',
+      'uniform vec2 res;',
+      'uniform float t;',
+      'uniform float coche;',
+      'float azar(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+      'float ruido(vec2 p) {',
+      '  vec2 i = floor(p), f = fract(p);',
+      '  f = f * f * (3.0 - 2.0 * f);',
+      '  return mix(mix(azar(i), azar(i + vec2(1.0, 0.0)), f.x),',
+      '             mix(azar(i + vec2(0.0, 1.0)), azar(i + vec2(1.0, 1.0)), f.x), f.y);',
+      '}',
+      'float fbm(vec2 p) {',
+      '  float v = 0.0, a = 0.5;',
+      '  for (int i = 0; i < 4; i++) {',
+      '    v += a * ruido(p);',
+      '    p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3;',
+      '    a *= 0.5;',
+      '  }',
+      '  return v;',
+      '}',
+      'void main() {',
+      '  vec2 uv = gl_FragCoord.xy / res;',
+      '  vec2 p = (uv - 0.5) * vec2(res.x / res.y, 1.0) * 2.4 + 20.0;',
+      '  vec2 q = vec2(fbm(p + vec2(-0.10 * t, 0.04 * t)), fbm(p + vec2(5.2, 1.3 - 0.08 * t)));',
+      '  float n = fbm(p + 2.2 * q + vec2(-0.14 * t, -0.05 * t));',
+      '  vec2 c = (uv - 0.5) * vec2(1.7, 1.9);',
+      '  float centro = 1.0 - smoothstep(0.15, 1.0, length(c));',
+      '  float a = smoothstep(0.30, 0.72, n) * mix(0.34, 0.72, centro * coche);',
+      '  vec3 col = mix(vec3(0.580, 0.639, 0.722), vec3(0.278, 0.333, 0.412), smoothstep(0.35, 0.7, q.x));',
+      '  gl_FragColor = vec4(col * a, a);',
+      '}'
+    ].join('\n');
+
+    var prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (par) {
+      var s = gl.createShader(par[0]);
+      gl.shaderSource(s, par[1]);
+      gl.compileShader(s);
+      gl.attachShader(prog, s);
+    });
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var pos = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+    var uRes = gl.getUniformLocation(prog, 'res');
+    var uT = gl.getUniformLocation(prog, 't');
+    var uCoche = gl.getUniformLocation(prog, 'coche');
+
+    var ultimo = 0;
+    var segundos = 12;
+
+    function pintar() {
+      var bajado = window.pageYOffset / (window.innerHeight * 0.35);
+      gl.uniform1f(uCoche, Math.max(0, Math.min(1, 1 - bajado)));
+      gl.uniform1f(uT, segundos);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // El humo es difuso: basta con poca resolución
+    function medir() {
+      lienzo.width = Math.max(1, Math.round(lienzo.clientWidth * 0.4));
+      lienzo.height = Math.max(1, Math.round(lienzo.clientHeight * 0.4));
+      gl.viewport(0, 0, lienzo.width, lienzo.height);
+      gl.uniform2f(uRes, lienzo.width, lienzo.height);
+      pintar();
+    }
+
+    function paso(ahora) {
+      window.requestAnimationFrame(paso);
+      var dt = ahora - ultimo;
+      if (dt < 30) return;
+      ultimo = ahora;
+      if (enOverlay) return;
+      segundos += Math.min(dt, 100) / 1000;
+      pintar();
+    }
+
+    medir();
+    window.addEventListener('resize', medir, { passive: true });
+    if (prefersReduced) {
+      // Humo quieto: solo se ajusta su densidad al bajar
+      window.addEventListener('scroll', pintar, { passive: true });
+      return;
+    }
+    window.requestAnimationFrame(paso);
+  })();
+
+  /* ---------------------------------------------------------
+   * 2. Visor 3D (un único WebGLRenderer reutilizado)
+   * --------------------------------------------------------- */
+  var modeloEl = document.getElementById('modelo');
+  var modeloGrandeEl = document.getElementById('modeloGrande');
+  var estadoModelo = document.getElementById('estadoModelo');
+  var overlay = document.getElementById('overlay');
+  var btnVolver = document.getElementById('btnVolver');
+
+  var enOverlay = false;
+  var renderer = null;
+  var scene = null;
+  var camera = null;
+  var modeloGrupo = null;
+  var sizeBox = { x: 4.2, y: 1.4, z: 1.9 };
+  var baseDistance = 6.2;
+
+  // Estado orbital suave (ángulos en radianes)
+  var targetTheta = 0.68;     // vista 3/4 delantera
+  var targetPhi = 1.32;       // ligeramente elevada
+  var targetDist = 6.2;
+  var curTheta = targetTheta;
+  var curPhi = targetPhi;
+  var curDist = targetDist;
+  var animandoCamara = false;
+  var camRafId = null;
+
+  function crearSombraContacto(ancho, largo, yBase) {
+    var c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createRadialGradient(128, 128, 18, 128, 128, 120);
+    grad.addColorStop(0, 'rgba(17, 17, 19, 0.22)');
+    grad.addColorStop(0.55, 'rgba(17, 17, 19, 0.08)');
+    grad.addColorStop(1, 'rgba(17, 17, 19, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 256);
+
+    var tex = new THREE.CanvasTexture(c);
+    var mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.9
+    });
+    var geo = new THREE.PlaneGeometry(ancho * 1.28, largo * 1.28);
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = yBase - 0.004;
+    return mesh;
+  }
+
+  function calcularDistanciaBase(aspect) {
+    var safeAspect = Math.max(0.5, aspect || 1);
+    var halfW = Math.hypot(sizeBox.x, sizeBox.z) * 0.5;
+    var halfH = sizeBox.y * 0.5;
+    var vFov = (camera.fov * Math.PI) / 180;
+    var tanV = Math.tan(vFov / 2);
+    var tanH = tanV * safeAspect;
+    var dV = (halfH + halfW * 0.34) / tanV;
+    var dH = halfW / tanH;
+    return Math.max(dV, dH) * 1.15;
+  }
+
+  function actualizarTamanoRenderer(ajustarZoomBase) {
+    if (!renderer || !camera) return;
+    var contenedor = enOverlay ? modeloGrandeEl : modeloEl;
+    var rect = contenedor.getBoundingClientRect();
+    var w = Math.max(1, Math.floor(rect.width));
+    var h = Math.max(1, Math.floor(rect.height));
+
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+
+    var nuevaBase = calcularDistanciaBase(camera.aspect);
+    if (ajustarZoomBase || baseDistance <= 0) {
+      var ratio = baseDistance > 0 ? targetDist / baseDistance : 1;
+      baseDistance = nuevaBase;
+      targetDist = clamp(baseDistance * ratio, baseDistance * 0.56, baseDistance * 1.75);
+      if (ajustarZoomBase) {
+        curDist = targetDist;
+      }
+    }
+    camera.near = Math.max(0.05, baseDistance * 0.02);
+    camera.far = baseDistance * 16;
+    camera.updateProjectionMatrix();
+    renderUnaVez();
+  }
+
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function aplicarCamara() {
+    if (!camera) return;
+    var sinPhi = Math.sin(curPhi);
+    var x = curDist * sinPhi * Math.sin(curTheta);
+    var y = curDist * Math.cos(curPhi);
+    var z = curDist * sinPhi * Math.cos(curTheta);
+    camera.position.set(x, y, z);
+    camera.lookAt(0, 0, 0);
+  }
+
+  function renderUnaVez() {
+    if (!renderer || !scene || !camera) return;
+    aplicarCamara();
+    renderer.render(scene, camera);
+  }
+
+  function solicitarRender() {
+    if (!renderer) return;
+    if (prefersReduced) {
+      curTheta = targetTheta;
+      curPhi = targetPhi;
+      curDist = targetDist;
+      renderUnaVez();
+      return;
+    }
+    if (animandoCamara) return;
+    animandoCamara = true;
+
+    function tick() {
+      var factor = 0.14;
+      var dTheta = targetTheta - curTheta;
+      var dPhi = targetPhi - curPhi;
+      var dDist = targetDist - curDist;
+
+      curTheta += dTheta * factor;
+      curPhi += dPhi * factor;
+      curDist += dDist * factor;
+
+      renderUnaVez();
+
+      if (Math.abs(dTheta) > 0.0006 || Math.abs(dPhi) > 0.0006 || Math.abs(dDist) > 0.001) {
+        camRafId = window.requestAnimationFrame(tick);
+      } else {
+        curTheta = targetTheta;
+        curPhi = targetPhi;
+        curDist = targetDist;
+        renderUnaVez();
+        animandoCamara = false;
+        camRafId = null;
+      }
+    }
+
+    camRafId = window.requestAnimationFrame(tick);
+  }
+
+  function habilitarInteraccion(contenedor, alTap) {
+    var punteros = new Map();
+    var arrastre = false;
+    var sx = 0, sy = 0;
+    var movido = false;
+    var distInicialPinch = 0;
+    var distCamaraPinch = 0;
+
+    function distanciaPinch() {
+      var vals = Array.from(punteros.values());
+      if (vals.length < 2) return 0;
+      var dx = vals[0].x - vals[1].x;
+      var dy = vals[0].y - vals[1].y;
+      return Math.hypot(dx, dy);
+    }
+
+    contenedor.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      contenedor.setPointerCapture && contenedor.setPointerCapture(e.pointerId);
+
+      if (punteros.size === 1) {
+        arrastre = true;
+        sx = e.clientX;
+        sy = e.clientY;
+        movido = false;
+        contenedor.style.cursor = 'grabbing';
+      } else if (punteros.size === 2) {
+        arrastre = false;
+        movido = true;
+        distInicialPinch = distanciaPinch();
+        distCamaraPinch = targetDist;
+      }
+    });
+
+    contenedor.addEventListener('pointermove', function (e) {
+      if (!punteros.has(e.pointerId)) return;
+      punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (punteros.size === 2 && distInicialPinch > 0) {
+        var actual = distanciaPinch();
+        if (actual > 10) {
+          var escala = distInicialPinch / actual;
+          targetDist = clamp(distCamaraPinch * escala, baseDistance * 0.56, baseDistance * 1.75);
+          solicitarRender();
+        }
+        return;
+      }
+
+      if (!arrastre) return;
+      var dx = e.clientX - sx;
+      var dy = e.clientY - sy;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) movido = true;
+      sx = e.clientX;
+      sy = e.clientY;
+
+      targetTheta -= dx * 0.0075;
+      targetPhi = clamp(targetPhi - dy * 0.0065, 0.28, Math.PI * 0.495);
+      solicitarRender();
+    });
+
+    function soltar(e) {
+      var eraUno = punteros.size === 1;
+      punteros.delete(e.pointerId);
+      if (punteros.size === 0) {
+        contenedor.style.cursor = 'grab';
+        // Un pointercancel es el navegador haciendo scroll, no un toque
+        if (e.type !== 'pointercancel' && arrastre && eraUno && !movido && typeof alTap === 'function') {
+          alTap();
+        }
+        arrastre = false;
+        distInicialPinch = 0;
+      }
+    }
+
+    contenedor.addEventListener('pointerup', soltar);
+    contenedor.addEventListener('pointercancel', soltar);
+
+    contenedor.addEventListener('wheel', function (e) {
+      // En la portada la rueda baja por la página; el zoom queda con Ctrl o en la vista ampliada
+      if (contenedor === modeloEl && !e.ctrlKey) return;
+      e.preventDefault();
+      var delta = e.deltaY * 0.0012;
+      targetDist = clamp(targetDist * (1 + delta), baseDistance * 0.56, baseDistance * 1.75);
+      solicitarRender();
+    }, { passive: false });
+
+    contenedor.addEventListener('keydown', function (e) {
+      var paso = 0.14;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        targetTheta += paso;
+        solicitarRender();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        targetTheta -= paso;
+        solicitarRender();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        targetPhi = clamp(targetPhi - paso * 0.6, 0.28, Math.PI * 0.495);
+        solicitarRender();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        targetPhi = clamp(targetPhi + paso * 0.6, 0.28, Math.PI * 0.495);
+        solicitarRender();
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        targetDist = clamp(targetDist * 0.9, baseDistance * 0.56, baseDistance * 1.75);
+        solicitarRender();
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        targetDist = clamp(targetDist * 1.1, baseDistance * 0.56, baseDistance * 1.75);
+        solicitarRender();
+      } else if ((e.key === 'Enter' || e.key === ' ') && typeof alTap === 'function') {
+        e.preventDefault();
+        alTap();
+      }
+    });
+  }
+
+  function abrirOverlay() {
+    if (enOverlay) return;
+    enOverlay = true;
+    overlay.classList.add('mostrar');
+    document.body.classList.add('modal-abierto');
+    if (renderer && renderer.domElement) {
+      modeloGrandeEl.appendChild(renderer.domElement);
+      actualizarTamanoRenderer(true);
+    }
+    btnVolver.focus();
+  }
+
+  function cerrarOverlay() {
+    if (!enOverlay) return;
+    enOverlay = false;
+    overlay.classList.remove('mostrar');
+    document.body.classList.remove('modal-abierto');
+    if (renderer && renderer.domElement) {
+      modeloEl.appendChild(renderer.domElement);
+      actualizarTamanoRenderer(true);
+    }
+    modeloEl.focus();
+  }
+
+  habilitarInteraccion(modeloEl, abrirOverlay);
+  habilitarInteraccion(modeloGrandeEl, null);
+  btnVolver.addEventListener('click', cerrarOverlay);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && enOverlay) {
+      cerrarOverlay();
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    actualizarTamanoRenderer(true);
+  }, { passive: true });
+
+  async function initModelo() {
+    if (typeof THREE === 'undefined' || typeof cargarModelo !== 'function') {
+      estadoModelo.innerHTML = '<span>No se ha podido cargar el visor 3D.</span>';
+      return;
+    }
+
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+      } else if ('outputEncoding' in renderer && THREE.sRGBEncoding) {
+        renderer.outputEncoding = THREE.sRGBEncoding;
+      }
+      if (THREE.ACESFilmicToneMapping !== undefined) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.96;
+      }
+
+      scene = new THREE.Scene();
+
+      // Entorno de reflejos (estudio limpio)
+      try {
+        var EnvClass = typeof RoomEnvironment === 'function' ? RoomEnvironment : THREE.RoomEnvironment;
+        if (EnvClass && typeof THREE.PMREMGenerator === 'function') {
+          var pmrem = new THREE.PMREMGenerator(renderer);
+          if (pmrem.compileEquirectangularShader) {
+            pmrem.compileEquirectangularShader();
+          }
+          var envScene = new EnvClass();
+          var envRT = pmrem.fromScene(envScene, 0.04);
+          scene.environment = envRT.texture;
+          if (envScene.dispose) envScene.dispose();
+          pmrem.dispose();
+        }
+      } catch (envErr) {
+        // Continúa con las luces directas si el entorno no está disponible
+      }
+
+      camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.1, 200);
+
+      // Luz principal, relleno y contraluz del color del tema (blanco neutro limpio)
+      var hemiLight = new THREE.HemisphereLight(0xffffff, 0x7d8798, 0.9);
+      hemiLight.position.set(0, 12, 0);
+      scene.add(hemiLight);
+
+      var keyLight = new THREE.DirectionalLight(0xfffaf4, 1.65);
+      keyLight.position.set(6, 9, 7);
+      scene.add(keyLight);
+
+      var fillLight = new THREE.DirectionalLight(0xeef2f7, 0.9);
+      fillLight.position.set(-7, 4, 5);
+      scene.add(fillLight);
+
+      var rimLight = new THREE.DirectionalLight(0xf6f7fb, 1.25);
+      rimLight.position.set(-3, 6, -8);
+      scene.add(rimLight);
+
+      modeloEl.appendChild(renderer.domElement);
+      actualizarTamanoRenderer(true);
+
+      var cargado = await cargarModelo('modelo-1');
+      modeloGrupo = new THREE.Group();
+      modeloGrupo.add(cargado);
+
+      // Centrar el modelo con Box3 y encuadrarlo entero
+      cargado.updateMatrixWorld(true);
+      var box = new THREE.Box3().setFromObject(cargado);
+      var center = box.getCenter(new THREE.Vector3());
+      var size = box.getSize(new THREE.Vector3());
+
+      cargado.position.sub(center);
+      sizeBox = {
+        x: Math.max(0.1, size.x),
+        y: Math.max(0.1, size.y),
+        z: Math.max(0.1, size.z)
+      };
+
+      // Sombra de contacto sutil bajo el coche (sin alterar el modelo)
+      var sombra = crearSombraContacto(sizeBox.x, sizeBox.z, -sizeBox.y * 0.5);
+      modeloGrupo.add(sombra);
+
+      scene.add(modeloGrupo);
+
+      baseDistance = calcularDistanciaBase(camera.aspect);
+      targetDist = baseDistance;
+      curDist = baseDistance;
+
+      actualizarTamanoRenderer(true);
+      estadoModelo.classList.add('oculto-suave');
+      setTimeout(function () {
+        if (estadoModelo.parentNode) estadoModelo.style.display = 'none';
+      }, 420);
+    } catch (err) {
+      estadoModelo.innerHTML = '<span>No se ha podido mostrar el modelo 3D.</span>';
+    }
+  }
+
+  initModelo();
+
+  /* ---------------------------------------------------------
+   * 3. Ficha editable del coche y ficha de fallos
+   * --------------------------------------------------------- */
+  var btnEditar = document.getElementById('btnEditar');
+  var listaFallos = document.getElementById('listaFallos');
+  var btnAnadirFallo = document.getElementById('btnAnadirFallo');
+  var editando = false;
+
+  var campos = [
+    { vista: document.getElementById('vAlias'), input: document.getElementById('eAlias'), ejemplo: '[Ponle un alias a tu coche]' },
+    { vista: document.getElementById('vModelo'), input: document.getElementById('eModelo'), ejemplo: '[Marca y modelo de ejemplo]' },
+    { vista: document.getElementById('vChuches'), input: document.getElementById('eChuches'), ejemplo: '[Extra de ejemplo 1], [Extra de ejemplo 2]' },
+    { vista: document.getElementById('vDesc'), input: document.getElementById('eDesc'), ejemplo: '[Texto de ejemplo: cuenta aquí la historia de tu coche]' }
+  ];
+
+  // Estado inicial de los fallos según el encargo
+  var fallos = [
+    { texto: '[Fallo de ejemplo 1]', pendiente: true, editandoSolo: false },
+    { texto: '[Fallo de ejemplo 2]', pendiente: false, editandoSolo: false }
+  ];
+
+  function pareceEjemplo(texto) {
+    var t = (texto || '').trim();
+    if (!t) return true;
+    return /\[[^\]]+\]/.test(t);
+  }
+
+  function actualizarEstiloEjemplo(el, texto) {
+    el.classList.toggle('es-ejemplo', pareceEjemplo(texto));
+  }
+
+  function crearFilaFallo(fallo, idx) {
+    var row = document.createElement('div');
+    row.className = 'fallo' + (fallo.pendiente ? ' pendiente' : '');
+    row.dataset.index = String(idx);
+
+    var textoWrap = document.createElement('div');
+    textoWrap.className = 'fallo-texto-wrap';
+
+    var mostrarInput = editando || fallo.editandoSolo;
+    if (mostrarInput) {
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'fallo-input';
+      inp.value = fallo.texto;
+      inp.placeholder = '[Nuevo fallo]';
+      inp.setAttribute('aria-label', 'Descripción del fallo ' + (idx + 1));
+      inp.addEventListener('input', function () {
+        fallos[idx].texto = inp.value;
+      });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !editando) {
+          e.preventDefault();
+          fallos[idx].texto = inp.value.trim() || '[Nuevo fallo]';
+          fallos[idx].editandoSolo = false;
+          renderFallos();
+        }
+      });
+      inp.addEventListener('blur', function (e) {
+        if (!editando && fallos[idx] && fallos[idx].editandoSolo) {
+          if (e.relatedTarget && row.contains(e.relatedTarget)) return;
+          fallos[idx].texto = inp.value.trim() || '[Nuevo fallo]';
+          fallos[idx].editandoSolo = false;
+          renderFallos();
+        }
+      });
+      textoWrap.appendChild(inp);
+    } else {
+      var span = document.createElement('span');
+      span.className = 'fallo-nombre' + (pareceEjemplo(fallo.texto) ? ' es-ejemplo' : '');
+      span.textContent = fallo.texto || '[Nuevo fallo]';
+      textoWrap.appendChild(span);
+    }
+
+    var btnEstado = document.createElement('button');
+    btnEstado.type = 'button';
+    btnEstado.className = 'btn estado-btn' + (fallo.pendiente ? ' pendiente' : '');
+    btnEstado.textContent = fallo.pendiente ? 'Fallo todavía' : 'Arreglado';
+    btnEstado.setAttribute('aria-pressed', fallo.pendiente ? 'true' : 'false');
+    btnEstado.setAttribute(
+      'aria-label',
+      (fallo.texto || 'Fallo') + ': ' + (fallo.pendiente ? 'Fallo todavía. Pulsa para marcar como arreglado' : 'Arreglado. Pulsa para marcar como fallo todavía')
+    );
+
+    btnEstado.addEventListener('pointerdown', function (e) {
+      // Evita que el blur cierre el input antes de aplicar el cambio de estado
+      if (fallo.editandoSolo) e.preventDefault();
+    });
+
+    btnEstado.addEventListener('click', function () {
+      var inputActivo = row.querySelector('.fallo-input');
+      if (inputActivo) {
+        fallos[idx].texto = inputActivo.value;
+      }
+      fallos[idx].pendiente = !fallos[idx].pendiente;
+      row.classList.toggle('pendiente', fallos[idx].pendiente);
+      btnEstado.classList.toggle('pendiente', fallos[idx].pendiente);
+      btnEstado.textContent = fallos[idx].pendiente ? 'Fallo todavía' : 'Arreglado';
+      btnEstado.setAttribute('aria-pressed', fallos[idx].pendiente ? 'true' : 'false');
+      btnEstado.setAttribute(
+        'aria-label',
+        (fallos[idx].texto || 'Fallo') + ': ' + (fallos[idx].pendiente ? 'Fallo todavía. Pulsa para marcar como arreglado' : 'Arreglado. Pulsa para marcar como fallo todavía')
+      );
+    });
+
+    row.appendChild(textoWrap);
+    row.appendChild(btnEstado);
+    return row;
+  }
+
+  function renderFallos(enfocarUltimo) {
+    listaFallos.innerHTML = '';
+    for (var i = 0; i < fallos.length; i++) {
+      listaFallos.appendChild(crearFilaFallo(fallos[i], i));
+    }
+    if (enfocarUltimo) {
+      var inputs = listaFallos.querySelectorAll('.fallo-input');
+      if (inputs.length > 0) {
+        inputs[inputs.length - 1].focus();
+      }
+    }
+  }
+
+  function modoEdicion(activar) {
+    editando = activar;
+    btnEditar.textContent = activar ? 'Guardar' : 'Editar';
+    btnEditar.classList.toggle('btn-primario', activar);
+    btnEditar.setAttribute('aria-pressed', activar ? 'true' : 'false');
+
+    for (var i = 0; i < campos.length; i++) {
+      var c = campos[i];
+      if (activar) {
+        c.input.value = c.vista.textContent;
+        c.vista.classList.add('oculto');
+        c.input.classList.remove('oculto');
+      } else {
+        var nuevo = c.input.value.trim() || c.ejemplo;
+        c.vista.textContent = nuevo;
+        actualizarEstiloEjemplo(c.vista, nuevo);
+        c.input.classList.add('oculto');
+        c.vista.classList.remove('oculto');
+      }
+    }
+
+    if (!activar) {
+      var inputsFallos = listaFallos.querySelectorAll('.fallo-input');
+      inputsFallos.forEach(function (inp) {
+        var fila = inp.closest('.fallo');
+        if (!fila) return;
+        var idx = parseInt(fila.dataset.index, 10);
+        if (!isNaN(idx) && fallos[idx]) {
+          fallos[idx].texto = inp.value.trim() || '[Nuevo fallo]';
+          fallos[idx].editandoSolo = false;
+        }
+      });
+    }
+
+    renderFallos(false);
+
+    if (activar && campos[0]) {
+      campos[0].input.focus();
+      campos[0].input.select && campos[0].input.select();
+    }
+  }
+
+  btnEditar.addEventListener('click', function () {
+    modoEdicion(!editando);
+  });
+
+  btnAnadirFallo.addEventListener('click', function () {
+    fallos.push({ texto: '', pendiente: true, editandoSolo: true });
+    renderFallos(true);
+  });
+
+  // Inicializar estilos de ejemplo y lista de fallos
+  for (var k = 0; k < campos.length; k++) {
+    actualizarEstiloEjemplo(campos[k].vista, campos[k].vista.textContent);
+  }
+  renderFallos(false);
+
+  /* ---------------------------------------------------------
+   * 4. La ficha va saliendo al bajar
+   * --------------------------------------------------------- */
+  (function initSalida() {
+    if (prefersReduced || !('IntersectionObserver' in window)) return;
+    var bloques = document.querySelectorAll('.ficha-cabecera, .fila, .fallos-bloque');
+    var vigia = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.remove('espera');
+        vigia.unobserve(en.target);
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    bloques.forEach(function (el) {
+      el.classList.add('sale', 'espera');
+      vigia.observe(el);
+    });
+  })();
+
+})();
+</script>
+
+</body>
+</html>

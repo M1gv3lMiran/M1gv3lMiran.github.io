@@ -1,6 +1,4 @@
 const $ = id => document.getElementById(id);
-// Las skills tienen su propia página: los enlaces antiguos siguen llegando.
-if (location.hash === "#biblioteca") location.replace("skills.html");
 let PROYECTOS = [];
 let actual = null;
 let vista = matchMedia("(max-width: 820px)").matches ? "movil" : "ordenador";
@@ -12,16 +10,10 @@ function enlace(el, url) {
   if (url) el.href = url;
 }
 
-// Al probar, primero se ve la web por partes (partes.js). «Usar la web» la deja funcionar con normalidad.
-function probar(si, usar = false) {
-  const conPartes = si && !usar && puedePartes(actual);
+// «Probar aquí» carga la web dentro del cuadro y la deja funcionar con normalidad.
+function probar(si) {
   probando = si;
-  salirDePartes();
-  porPartes = conPartes;
-  Galeria.web(PROYECTOS.indexOf(actual), si || !actual.capturas, si, conPartes ? conectarPartes : null);
-  $("usar").hidden = !si || !puedePartes(actual);
-  $("usar").textContent = conPartes ? "Usar la web" : "Ver por partes";
-  $("abrir").hidden = !$("usar").hidden;
+  Galeria.web(PROYECTOS.indexOf(actual), si || !actual.capturas, si);
   $("probar").textContent = si ? "Cerrar prueba" : "Probar aquí";
   $("probar").setAttribute("aria-pressed", si);
   if (si) $("vista").scrollIntoView();
@@ -61,26 +53,10 @@ function mostrar() {
   $("puesto").textContent = (i + 1) + " de " + PROYECTOS.length;
   $("descripcion").textContent = p.descripcion;
   $("descripcion").hidden = !p.descripcion;
-  document.querySelector(".skills").hidden = !p.skills.length;
-  document.querySelector(".prompt").hidden = !p.prompt;
   $("aviso").hidden = !p.ejemplo;
   enlace($("abrir"), p.web);
   enlace($("codigo"), p.codigo);
   document.querySelector(".enlaces").hidden = !p.codigo;
-  $("prompt").textContent = p.prompt;
-  $("prompt").scrollTop = 0;
-  $("copiar").textContent = "Copiar prompt";
-  $("skills").replaceChildren(...p.skills.map(s => {
-    const li = document.createElement("li");
-    const a = document.createElement(s.enlace ? "a" : "strong");
-    if (s.enlace) a.href = s.enlace;
-    a.textContent = s.nombre;
-    const uso = document.createElement("span");
-    uso.textContent = s.uso;
-    li.append(a, uso);
-    return li;
-  }));
-  prepararPartes(p);
   probar(false);
   window.Fondo?.medirCalma(); // los textos han cambiado de tamaño
   if (primera) return;
@@ -92,27 +68,13 @@ function mostrar() {
 
 document.querySelectorAll("[data-vista]").forEach(b => b.addEventListener("click", () => cambiarVista(b.dataset.vista)));
 $("probar").addEventListener("click", () => probar(!probando));
-$("usar").addEventListener("click", () => probar(true, porPartes));
 $("anterior").addEventListener("click", () => Galeria.mover(-1));
 $("posterior").addEventListener("click", () => Galeria.mover(1));
 addEventListener("keydown", e => {
   if (e.key !== "Escape" || !probando) return;
-  if (elegida) { $("cerrar-parte").click(); return; }
   probar(false);
   $("probar").focus();
 });
-async function copiarTexto(texto, boton) {
-  try {
-    await navigator.clipboard.writeText(texto.textContent);
-    boton.textContent = "Prompt copiado";
-    $("estado").textContent = "Prompt copiado";
-  } catch {
-    getSelection().selectAllChildren(texto);
-    boton.textContent = "Texto seleccionado";
-    $("estado").textContent = "No se pudo copiar. El texto está seleccionado.";
-  }
-}
-$("copiar").addEventListener("click", () => copiarTexto($("prompt"), $("copiar")));
 // Cualquier enlace a un proyecto lo pone en la galería y sube hasta ella.
 document.addEventListener("click", e => {
   const a = e.target.closest?.('a[href^="#"]');

@@ -102,11 +102,6 @@ function crearId(nombre, usados, respaldo = "proyecto") {
   return id;
 }
 
-const leerSkills = () => $("p-skills").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
-  const [nombre, uso = "", enlace = ""] = l.split("|").map(x => x.trim());
-  return { nombre, uso, enlace: enlace && urlSegura(enlace, "El enlace de " + nombre) };
-});
-
 function direccionPublica() {
   const [usuario, nombre] = repo.toLowerCase().split("/");
   return "https://" + usuario + ".github.io/" + (nombre === usuario + ".github.io" ? "" : repo.split("/")[1] + "/");
@@ -201,10 +196,8 @@ function editar(p) {
   $("cancelar").hidden = false;
   $("p-nombre").value = p.nombre;
   $("p-descripcion").value = p.descripcion;
-  $("p-prompt").value = p.prompt;
   $("p-codigo").value = p.codigo || "";
   $("p-color").value = p.color;
-  $("p-skills").value = p.skills.map(s => [s.nombre, s.uso, s.enlace].filter(Boolean).join(" | ")).join("\n");
   if (esPropia(p)) origen("carpeta");
   else $("p-web").value = p.web;
   $("p-nombre").focus();
@@ -310,7 +303,6 @@ $("proyecto").addEventListener("submit", e => {
     if (!subida && !$("p-web").value.trim()) throw new Error("Pega el enlace de tu web.");
     const web = subida ? "" : webPropia($("p-web").value);
     const codigo = $("p-codigo").value.trim() ? urlSegura($("p-codigo").value, "El enlace al código") : "";
-    const skills = leerSkills();
     const nombre = $("p-nombre").value.trim();
     decir("m-proyecto", "Guardando…");
 
@@ -331,7 +323,7 @@ $("proyecto").addEventListener("submit", e => {
     }
     if (archivos.length || !subida) cambios.push(...borrarCarpeta(base, id, new Set(cambios.map(c => c.path))));
 
-    const p = { ...anterior, id, nombre, descripcion: $("p-descripcion").value.trim(), codigo, skills, prompt: $("p-prompt").value.trim(),
+    const p = { ...anterior, id, nombre, descripcion: $("p-descripcion").value.trim(), codigo, skills: anterior.skills || [], prompt: anterior.prompt || "",
       color: $("p-color").value };
     delete p.auto;
     delete p.ejemplo;

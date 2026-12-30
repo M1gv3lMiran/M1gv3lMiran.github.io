@@ -1,6 +1,6 @@
 # Mis webs
 
-Escaparate con vista previa, descripción, prompt y skills de cada proyecto.
+Escaparate con vista previa y descripción de cada proyecto. Los prompts y las skills no se enseñan.
 
 ## Publicarlo por primera vez
 
